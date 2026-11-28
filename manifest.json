@@ -1,19 +1,19 @@
 {
     "files": {
-        "README.en.md": "5082181f44c2c10d761cf79c20c90d13ef63df7a13851533cea716bc5bf1a850",
-        "README.md": "5367ba204286e0ab417ff36317f56040ebe016d436fd7429fd659ea3690c09f6",
+        "README.en.md": "bb57d35173249759527ad261d78eb92444497816f5810709f843bca635bc4d88",
+        "README.md": "cf955a0951b6b21b59967a9ab5913a9520cb50336d51d89406da6ef0db226735",
         "index.js": "a1be1bfe03d37059b33ef86633ca4038f7190906cfb1d900d32b7eb5115c0864",
-        "lib/gui.js": "765c292fdfdc06718cdbe9ee81e59e400a494a6d9dcda47bb0695b569140dc1f",
-        "module.json": "7f8f78fd749e476cea0776bed007178a218dfd65e3ed62ec4d21c8680acea7a3",
-        "settings_migrator.js": "784d0f05659825fb04cc64dc1fe6bfa92ab40e9325d9cefa486047c38f950d13",
-        "ui/app.js": "48a44e45d06ab54effbc353533d1953abc4d75bd10a43a486a49c7801e1a970b",
+        "lib/gui.js": "114bb4dc9aadd171b7f2651444b854023b316be9e85dfa79c80786f1b78badde",
+        "module.json": "287859de6c18847cc5274be9fe16d8f5984fbc9ec34a768037ae65c861a8524b",
+        "settings_migrator.js": "e12a713a9dea2a564b46c7d47ff272cb097bf43dd9ca511a9bb34c8e6bcda873",
+        "ui/app.js": "01be4b8089b02911e764c9c6acc14cd0a19be716cc9e487107d195bbc2c9e73f",
         "ui/bar.html": "aec132189bbfcd3477172d8793214504a7fe0caae428f8f00b627a6f8babf734",
-        "ui/bar.js": "ce11f1163b2c8718341820a20ff60489fbdc1bfa9f9d936cbfd012639a22aeab",
+        "ui/bar.js": "b415193bd51d2257c80b41c013e97ac3b86b96949fa301d61ebd0cb04859d58d",
         "ui/common.js": "3f548dfdaadaf568b133e25e26953858d170a5e3d9784a364078e6c139567844",
-        "ui/i18n.js": "ef9118b7f9c89f89079a8ac140e2362832ecb41ed75ff4ba897e601f0562b285",
+        "ui/i18n.js": "477377ed4bacaa05c08ef477cf1c7afb7541abe84f9e2c869fbfa9d3cd23351f",
         "ui/icon.png": "153c6b94c62a6de3bd11694f61834e5c937fbfebb45621132679adca35b2f156",
         "ui/icons.js": "d4cfa0f2df2b80fe722ec641ad12add7ac3bc5335576f0f8baa0953c3a7646e5",
-        "ui/index.html": "c7a8c72d5ddf51eee5bd774350b63b6943b7e48bffd35a282203ce0b260d5d8c",
-        "ui/style.css": "dc066755ebbd47b0c6c0a96662238281bcfa4b55361ce7dfd3b2e272d923126e"
+        "ui/index.html": "019eca6eccb17af93cbdfb25ed2d4ca08ac080478565629d9f85f0acfc3dbc24",
+        "ui/style.css": "57ea86654cff898c05055980165f828be68cbd572eb29d2f0323fe1c2a9ed45d"
     }
 }

@@ -114,6 +114,8 @@ module.exports = function MigrateSettings(from_ver, to_ver, settings) {
     for (const c of Object.values(result.characters || {})) for (const b of Object.values((c && c.builds) || {})) delete b.role;
     // 4.6: окно управления с боковым меню — шире прежнего
     if (from_ver < 14 && Array.isArray(result.gui.size) && result.gui.size[0] < 600) result.gui.size = [600, Math.max(560, result.gui.size[1] | 0)];
+    // 4.8: отладка панели выключается (включалась для поиска зависания кнопок)
+    if (from_ver < 15) result.gui.barDebug = false;
     // 4.5: общие билды
     if (!result.shared || typeof result.shared !== 'object' || !result.shared.builds) result.shared = { builds: {} };
     return result;

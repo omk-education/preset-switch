@@ -66,27 +66,31 @@ function renderMain(s) {
     if (s.busy) { now.textContent = tr('Переключение…'); now.className = 'now-value'; }
     else if (active.length) { now.textContent = active.join(', '); now.className = 'now-value'; }
     else { now.textContent = s.character ? tr('Не совпадает ни с одним билдом') : tr('Нет персонажа'); now.className = 'now-value none'; }
-    const c = s.current;
-    $('now-detail').innerHTML = '';
-    $('now-detail').append(
-        el('div', {}, tr('Экипировка {equip} · Таланты {page}', { equip: c.equip === null || c.equip === undefined ? '?' : c.equip, page: pageText(c.epPreset) })),
-        el('div', {}, tr('Карты: {cards}', { cards: c.cardPreset === null || c.cardPreset === undefined ? '?' : tr('набор {n}', { n: c.cardPreset + 1 }) })),
-        el('div', {}, tr('Символы {crests} · Улучшения {polish}', { crests: c.crests === null ? '?' : c.crests, polish: c.polish === null ? '?' : c.polish })));
+    // Что сейчас в игре — одной строкой
+    const c = s.current, q = v => (v === null || v === undefined ? '?' : v);
+    $('now-detail').textContent = s.character ? [
+        tr('Экипировка {n}', { n: q(c.equip) }),
+        tr('Карты: {cards}', { cards: c.cardPreset === null || c.cardPreset === undefined ? '?' : tr('набор {n}', { n: c.cardPreset + 1 }) }),
+        tr('Таланты {page}', { page: pageText(c.epPreset) }),
+        tr('Символы {n}', { n: q(c.crests) }),
+        tr('Улучшения {n}', { n: q(c.polish) })
+    ].join(' · ') : '';
     renderAlerts(s);
 
     const box = $('builds');
     box.textContent = '';
     if (!s.character) { box.append(el('div', { class: 'empty' }, tr('Зайдите на персонажа.'))); }
     else if (!s.builds.length) {
-        box.append(el('div', { class: 'empty' }, tr('Билдов пока нет. Настройте в игре экипировку, символы, таланты и улучшения умений, впишите имя ниже (например, tank) и нажмите «Сохранить текущее».')));
+        box.append(el('div', { class: 'empty' }, tr('Билдов пока нет. Настройте в игре экипировку, символы, таланты и улучшения умений, впишите имя выше (например, tank) и нажмите «Сохранить текущее».')));
     }
+    $('legend').classList.toggle('hidden', !s.builds.length);
     for (const b of s.builds) {
         const blocked = s.busy || (s.inCombat && s.options.blockInCombat);
         box.append(el('div', { class: `card${b.active ? ' active' : ''}` },
             el('button', { class: 'big', title: tr('Включить «{name}»', { name: b.name }) + (b.hotkey ? ` (${b.hotkey})` : ''), disabled: blocked, style: colorOf(b) ? `color:${colorOf(b)}` : null, on: { click: () => send('apply', b.name) } }, iconEl(b.icon)),
             el('div', { class: 'card-body' },
                 el('div', { class: 'card-head' },
-                    el('span', { class: 'name' }, b.name),
+                    el('button', { class: 'name', title: tr('Настроить билд'), on: { click: () => openEditor(b.name) } }, b.name),
                     b.active ? el('span', { class: 'tag tag-active' }, tr('включён')) : null,
                     b.hotkey ? el('span', { class: 'tag tag-key', title: tr('Горячая клавиша') }, b.hotkey) : null,
                     b.showOnBar === false ? el('span', { class: 'tag tag-hidden', title: tr('Не показывается на панели кнопок') }, tr('не на панели')) : null,
@@ -99,13 +103,20 @@ function renderMain(s) {
                     b.epPreset !== null ? chip(tr('Таланты {page}', { page: pageText(b.epPreset) }), b.match.ep, !partOn(b, 'talents'), () => togglePart(b, 'talents')) : null,
                     b.crests !== null ? chip(tr('Символы {n}', { n: b.crests }), b.match.crests, !partOn(b, 'crests'), () => togglePart(b, 'crests')) : null,
                     b.polish !== null ? chip(tr('Улучшения {n}', { n: b.polish }), b.match.polish, !partOn(b, 'polish'), () => togglePart(b, 'polish'))  : null),
-                b.unsaved ? el('div', { class: 'warn' }, tr('Для этого персонажа ещё не сохранён: настройте всё в игре и нажмите ✎ → «Перезаписать текущим».')) : null,
+                b.unsaved ? el('div', { class: 'warn unsaved-row' }, tr('Для этого персонажа ещё не сохранён: настройте всё в игре и сохраните.'),
+                    el('button', { class: 'small', on: { click: () => send('save', b.name) } }, tr('Сохранить для персонажа'))) : null,
                 b.missing.length ? el('div', { class: 'warn', title: tr('Один раз переключите это в игре вручную, и мод запомнит') }, tr('Нужно выучить: {list}', { list: b.missing.join(', ') })) : null),
             el('button', { class: 'win edit-btn', title: tr('Настроить билд'), on: { click: () => openEditor(b.name) } },
-                el('span', { style: 'font-size:15px' }, '✎'))
+                pencilIcon())
         ));
     }
     $('btn-save').disabled = !s.character;
+}
+
+function pencilIcon() {
+    const t = document.createElement('template');
+    t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+    return t.content.firstChild;
 }
 
 // ---------------------------------------------------------------- редактор билда
@@ -177,14 +188,13 @@ function renderEditor() {
         ? tr('Общий: имя, иконка, цвет, клавиша и части общие для всех персонажей, а экипировку, символы, таланты и прочее каждый персонаж сохраняет своё. Сохранён у: {list}.', { list: b.sharedChars && b.sharedChars.length ? b.sharedChars.join(', ') : tr('нет') })
         : tr('Для персонажа: кнопка видна только у {char}.', { char: state.character || '' });
 
-    const actions = $('ed-overwrite').parentNode;
     const oldOw = $('ed-overwrite'), oldDel = $('ed-delete');
     const ow = confirmButton(tr('Перезаписать текущим'), tr('Точно перезаписать?'), '', () => send('save', b.name));
     ow.id = 'ed-overwrite';
     const del = confirmButton(tr('Удалить'), tr('Удалить?'), 'danger', () => { send('delete', b.name); editing = null; sheet.classList.add('hidden'); });
     del.id = 'ed-delete';
-    actions.replaceChild(ow, oldOw);
-    actions.replaceChild(del, oldDel);
+    oldOw.replaceWith(ow);
+    oldDel.replaceWith(del);
 }
 
 // Панель под сеткой на вкладке «Свои»: перекраска и удаление выбранной иконки
@@ -234,6 +244,7 @@ sheetBody.addEventListener('dragleave', e => { if (e.target === sheetBody) sheet
 sheetBody.addEventListener('drop', e => { e.preventDefault(); sheetBody.classList.remove('drop'); uploadSvgFiles(e.dataTransfer.files); });
 
 $('ed-close').addEventListener('click', closeEditor);
+$('ed-done').addEventListener('click', closeEditor);
 for (const btn of $('ed-scope').querySelectorAll('button'))
     btn.addEventListener('click', () => editing && send('scope', editing, btn.dataset.scope));
 $('ed-showbar').addEventListener('change', e => editing && send('update', editing, { showOnBar: e.target.checked }));

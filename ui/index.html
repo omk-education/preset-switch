@@ -42,22 +42,20 @@
 <main id="view-main" class="view">
     <section class="now">
         <div class="now-row">
-            <div>
-                <div class="label">Сейчас</div>
-                <div class="now-value" id="now-build">—</div>
-            </div>
-            <div class="now-detail" id="now-detail"></div>
+            <span class="label">Сейчас</span>
+            <span class="now-value" id="now-build">—</span>
         </div>
+        <div class="now-detail" id="now-detail"></div>
         <div id="alerts" class="alerts"></div>
     </section>
 
-    <section id="builds" class="builds"></section>
-
     <section class="new">
-        <input id="new-name" maxlength="24" placeholder="Имя нового билда (например, pvp)" spellcheck="false">
-        <button id="btn-save" class="primary">Сохранить текущее</button>
+        <input id="new-name" maxlength="24" placeholder="Имя нового билда, например pvp" spellcheck="false">
+        <button id="btn-save" class="primary" title="Запомнить всё, что сейчас надето и выбрано в игре, как новый билд">+ Сохранить текущее</button>
     </section>
-    <p class="hint">«Сохранить текущее» запоминает надетую экипировку и костюмы, вызванного помощника, набор карт, символы, страницу талантов и опции «Улучшения умений». Что из этого переключать, выбирается в редакторе билда (✎) или нажатием на плашки.</p>
+
+    <section id="builds" class="builds"></section>
+    <p class="legend" id="legend">Плашки: <b class="ok">✓</b> совпадает с тем, что сейчас в игре, <b class="bad">✗</b> отличается, <s>зачёркнуто</s> — не переключается. Нажатие на плашку включает или отключает эту часть.</p>
 </main>
 
 <!-- ======================= Настройки ======================= -->
@@ -171,61 +169,67 @@
         </div>
     </section>
 </main>
-</div>
-</div>
-
 <!-- ======================= Редактор билда ======================= -->
 <div class="sheet hidden" id="editor">
     <div class="sheet-body">
         <div class="sheet-head">
+            <button class="win" id="ed-close" title="К списку билдов"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
             <div class="preview" id="ed-preview"></div>
-            <input id="ed-name" maxlength="24" spellcheck="false">
-            <button class="win" id="ed-close" title="Готово"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button>
+            <input id="ed-name" maxlength="24" spellcheck="false" title="Имя билда. Enter — сохранить">
         </div>
 
-        <div class="part-row showbar-row">
-            <label class="switch"><input type="checkbox" id="ed-showbar"><i></i></label>
-            <span class="part-name">Показывать на панели кнопок</span>
-        </div>
+        <section class="ed-sec">
+            <div class="ed-label">Что переключать</div>
+            <div class="parts" id="ed-parts"></div>
+            <div class="ed-row-actions">
+                <button class="small" id="ed-overwrite">Перезаписать текущим</button>
+                <span class="hint">Сохранить сюда то, что сейчас надето и выбрано в игре</span>
+            </div>
+        </section>
 
-        <div class="part-row scope-row">
-            <span class="part-name">Билд</span>
+        <section class="ed-sec">
+            <div class="ed-label">Кнопка</div>
+            <div class="part-row showbar-row">
+                <label class="switch"><input type="checkbox" id="ed-showbar"><i></i></label>
+                <span class="part-name">Показывать на панели кнопок</span>
+            </div>
+            <div class="hotkey-row">
+                <span class="part-name">Горячая клавиша</span>
+                <input id="ed-hotkey" readonly placeholder="Нажмите, затем сочетание клавиш">
+                <button class="small" id="ed-hotkey-clear">Убрать</button>
+            </div>
+            <p class="hint" id="ed-hotkey-hint">Работает и когда окно свёрнуто. Сочетание перехватывается у всех программ, включая игру, поэтому выбирайте свободное: например, Ctrl+Alt+1 или F9.</p>
+        </section>
+
+        <section class="ed-sec">
+            <div class="ed-label">Иконка</div>
+            <div class="tabs" id="ed-tabs"></div>
+            <div class="icon-grid" id="ed-icons"></div>
+            <div id="ed-custom" class="custom-tools hidden"></div>
+            <input type="file" id="svg-file" accept=".svg,image/svg+xml" multiple class="hidden">
+            <div class="ed-label">Цвет</div>
+            <div class="swatches" id="ed-colors"></div>
+        </section>
+
+        <section class="ed-sec">
+            <div class="ed-label">Для кого</div>
             <div class="seg" id="ed-scope">
                 <button data-scope="char" title="Виден только этому персонажу">Для персонажа</button>
                 <button data-scope="shared" title="Кнопка есть у всех персонажей, содержимое каждый сохраняет своё">Общий</button>
             </div>
-        </div>
-        <p class="hint" id="ed-scope-hint"></p>
-
-        <div class="ed-label">Что переключать</div>
-        <div class="parts" id="ed-parts"></div>
-
-
-        <div class="ed-label">Иконка</div>
-        <div class="tabs" id="ed-tabs"></div>
-        <div class="icon-grid" id="ed-icons"></div>
-        <div id="ed-custom" class="custom-tools hidden"></div>
-        <input type="file" id="svg-file" accept=".svg,image/svg+xml" multiple class="hidden">
-
-        <div class="ed-label">Цвет</div>
-        <div class="swatches" id="ed-colors"></div>
-
-        <div class="ed-label">Горячая клавиша</div>
-        <div class="hotkey-row">
-            <input id="ed-hotkey" readonly placeholder="Нажмите, затем сочетание клавиш">
-            <button class="small" id="ed-hotkey-clear">Убрать</button>
-        </div>
-        <p class="hint" id="ed-hotkey-hint">Работает и когда окно свёрнуто. Сочетание перехватывается у всех программ, включая игру, поэтому выбирайте свободное: например, Ctrl+Alt+1 или F9.</p>
-
+            <p class="hint" id="ed-scope-hint"></p>
+        </section>
 
         <div class="ed-actions">
-            <button class="small" id="ed-up" title="Выше">↑</button>
-            <button class="small" id="ed-down" title="Ниже">↓</button>
+            <button class="small" id="ed-up" title="Выше в списке и на панели">↑</button>
+            <button class="small" id="ed-down" title="Ниже в списке и на панели">↓</button>
             <span class="grow"></span>
-            <button class="small" id="ed-overwrite">Перезаписать текущим</button>
             <button class="small danger" id="ed-delete">Удалить</button>
+            <button class="primary" id="ed-done">Готово</button>
         </div>
     </div>
+</div>
+</div>
 </div>
 
 <div id="toast" class="toast hidden"></div>

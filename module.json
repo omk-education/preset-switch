@@ -1,15 +1,15 @@
 {
     "name": "build-switcher",
     "author": "omk-education",
-    "description": "Переключение билдов танк / ДД одной кнопкой: символы, страница талантов и опции «Улучшения умений». Окно с кнопками и горячими клавишами.",
-    "version": "4.7.1",
+    "description": "Менеджер билдов: одной кнопкой переключает экипировку, костюмы, помощника, набор карт, таланты, символы и улучшения умений. Панель кнопок поверх игры, горячие клавиши, общие билды для всех персонажей.",
+    "version": "4.8.0",
     "servers": ["https://raw.githubusercontent.com/omk-education/build-switcher/main/"],
     "supportUrl": "https://github.com/omk-education/build-switcher/issues",
     "disableAutoUpdate": false,
     "options": {
         "cliName": "Build Switcher",
         "guiName": "Build Switcher",
-        "settingsVersion": 14,
+        "settingsVersion": 15,
         "settingsFile": "config.json",
         "settingsMigrator": "settings_migrator.js",
         "reloadable": true

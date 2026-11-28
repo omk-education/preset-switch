@@ -69,6 +69,9 @@ document.addEventListener('pointerdown', e => {
     drag = { x: e.screenX, y: e.screenY, moving: false, id: e.pointerId };
 });
 document.addEventListener('pointermove', e => {
+    // Нажатие (pointerdown) могло потеряться (см. ниже) — начинаем перетаскивание по зажатой кнопке мыши
+    if (!drag && (e.buttons & 1) && !e.target.closest('.bar-tools') && !(state && state.options.barLocked))
+        drag = { x: e.screenX, y: e.screenY, moving: false, id: e.pointerId };
     if (!drag) return;
     // Кнопку мыши отпустили вне окна и pointerup не пришёл — заканчиваем перетаскивание
     if (!e.buttons) { endDrag(); return; }
@@ -106,11 +109,7 @@ document.addEventListener('pointerup', e => {
     if (!btn || !btn.__act || pressedOther) return;
     if (btn === lastActBtn && Date.now() - lastActAt < 300) return; // двойная доставка
     lastActBtn = btn; lastActAt = Date.now();
-    if (orphan) {
-        // Мышь «залипла» в Chromium: просим мод сбросить состояние ввода окна
-        dbgEvent('orphan pointerup: no pointerdown before it, acting anyway');
-        send('inputStuck');
-    }
+    if (orphan) dbgEvent('orphan pointerup: no pointerdown before it, acting anyway');
     btn.__act();
 });
 document.addEventListener('pointercancel', () => { endDrag(); downBtn = null; });
