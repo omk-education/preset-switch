@@ -90,6 +90,7 @@ function applyBarLook(box, o) {
     box.classList.toggle('column', o.layout === 'column');
     box.classList.toggle('no-bg', o.buttonBg === false);
     box.classList.toggle('no-border', o.buttonBorder === false);
+    box.classList.toggle('shadow', o.iconShadow !== false);
     set('--isz', `${o.iconSize || 56}px`);
     const rgb = hexRgb(o.buttonBgColor) || getComputedStyle(document.body).getPropertyValue('--tile-theme-rgb').trim();
     const a = (o.buttonBgOpacity === undefined ? 100 : o.buttonBgOpacity) / 100;

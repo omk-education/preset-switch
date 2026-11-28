@@ -78,6 +78,9 @@ You can also do all of this in the mod window: set things up in game, type a nam
 | `/8 build lang ru` / `en` | interface and message language |
 | `/8 build part <name> <part> on/off` | enable or disable a part of a build: `equip`, `costume`, `servant`, `cards`, `talents`, `crests`, `polish` |
 | `/8 build debug` | toggle packet logging (chat and Toolbox log) |
+| `/8 build bardebug` | toggle the button bar debug log (`bar-debug.log`) |
+| `/8 build bartest` | check the button bar: window snapshot and self-check to chat and the log |
+| `/8 build barreset` | recreate the button bar |
 | `/8 build forget` | forget learned packets |
 | `/8 build on` / `off` | enable / disable the mod |
 
@@ -136,16 +139,24 @@ The windows only work in **TeraToolbox.exe** (GUI), not in the CLI.
 
 **Hotkeys.** They work globally, even when the windows are minimized or closed (while Toolbox is running). The combination is captured from all programs, including the game, so pick an unused one: e.g. `Ctrl+Alt+1` or `F9`. Single letters without Ctrl, Alt or Shift are not allowed.
 
+### Debugging the button bar
+
+If the bar freezes, turn on its log: `/8 build bardebug` (or "Data" → "Bar debug log"). It stays on across restarts.
+- Bar events go to `bar-debug.log` in the mod folder (up to 2 MB, then the old log is renamed to `bar-debug.log.old`) and to the Toolbox window marked `[bar-debug]`: clicks, bar messages to the mod, state pushes, window show/hide, watchdog answers, and a window snapshot every minute.
+- A green line appears under the buttons: a clock, the number of the last state from the mod, click counters. If the clock stops, the bar page itself is frozen; if it ticks but clicks are not counted, the mouse does not reach the bar; if clicks are counted but the build does not switch, the link to the mod is the problem.
+- When the bar freezes, type `/8 build bartest` (or "Check" in settings): a window snapshot and a page self-check go to chat and the log. Then send `bar-debug.log`.
+- `/8 build barreset` recreates the bar (same as hiding and showing it). Turn the log off with `/8 build bardebug off`.
+
 ## Settings (left menu of the manager window)
 
 | Section | What you can change |
 |---|---|
 | Button bar | show on login, always on top, keep the game focused, hide when the game is inactive, lock the bar, transparent bar, opacity and idle opacity |
-| Button look | size, icon padding, corner radius, labels, layout; icon color, background, border and its width; icon, background and border colors of the active build |
+| Button look | size, icon padding, icon shadow, corner radius, labels, layout; icon color, background, border and its width; icon, background and border colors of the active build |
 | Interface | open on login, always on top, scale, theme (TERA, Graphite, Crimson, Emerald, Light), language |
 | Switching | summon the servant on login, no switching in combat, behavior while an interaction window is open, delay between packets, hotkeys |
 | Notifications | how long to show results, also post to chat, confirm delete and overwrite |
-| Data | forget learned packets, reset window positions and opacity, glyph set help |
+| Data | forget learned packets, reset window positions and opacity, bar debugging, glyph set help |
 
 ## Interface language
 

@@ -1,3 +1,5 @@
 # Локальные настройки пользователя (создаёт Toolbox)
 config.json
 node_modules/
+bar-debug.log
+bar-debug.log.old

@@ -269,6 +269,23 @@ DICT.en = {
     'build list | show <имя> | del <имя> | part <имя> equip|costume|servant|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | forget | on | off': 'build list | show <name> | del <name> | part <name> equip|costume|servant|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | forget | on | off',
     'Пример: build part tank equip off (части: equip, costume, servant, talents, crests, polish)': 'Example: build part tank equip off (parts: equip, costume, servant, talents, crests, polish)',
     'Все билды скрыты с панели': 'All builds are hidden from the bar',
+    // ---------------------------------------------------------------- 4.7: тень иконки, отладка панели
+    'build list | show <имя> | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off': 'build list | show <name> | del <name> | part <name> equip|costume|servant|cards|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off',
+    'Отладка панели включена. Журнал: {file}. На панели появилась строка состояния: часы в ней идут каждую секунду. Когда панель зависнет, наберите /8 build bartest и пришлите файл журнала.': 'Bar debugging is on. Log: {file}. The bar now has a status line whose clock ticks every second. When the bar freezes, type /8 build bartest and send the log file.',
+    'Отладка панели выключена. Журнал остался: {file}': 'Bar debugging is off. The log is kept: {file}',
+    'Панель кнопок пересоздана.': 'The button bar was recreated.',
+    'Тень иконки': 'Icon shadow',
+    'Тёмная тень под иконкой, чтобы она читалась на светлом фоне игры': 'A dark shadow under the icon so it stays readable over bright game scenes',
+    'Отладка панели кнопок': 'Button bar debugging',
+    'Журнал отладки панели': 'Bar debug log',
+    'Пишет события панели в файл bar-debug.log в папке мода и показывает на панели строку состояния: часы идут каждую секунду, пока панель жива. Также: /8 build bardebug': 'Writes bar events to bar-debug.log in the mod folder and shows a status line on the bar: its clock ticks every second while the bar is alive. Also: /8 build bardebug',
+    'Проверить панель': 'Check the bar',
+    'Снимок окна панели и самопроверка страницы — в чат и в журнал. Также: /8 build bartest': 'Bar window snapshot and page self-check, to chat and the log. Also: /8 build bartest',
+    'Проверить': 'Check',
+    'Пересоздать панель': 'Recreate the bar',
+    'То же, что скрыть и показать её. Также: /8 build barreset': 'Same as hiding and showing it. Also: /8 build barreset',
+    'Пересоздать': 'Recreate',
+
     // ---------------------------------------------------------------- 4.6: вид кнопок и боковое меню
     'Вернуть вид по умолчанию': 'Restore default look',
     'Точно вернуть?': 'Restore?',

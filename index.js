@@ -1118,7 +1118,7 @@ module.exports = function BuildSwitcher(mod) {
     function help() {
         msg(T('build save <имя> — сохранить текущие экипировку, символы, таланты и улучшения'));
         msg(T('build <имя> — переключиться (также: {list})', { list: S().shortcuts.join(', ') }));
-        msg(T('build list | show <имя> | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | forget | on | off'));
+        msg(T('build list | show <имя> | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off'));
     }
 
     // ------------------------------------------------------------------ команды
@@ -1169,6 +1169,17 @@ module.exports = function BuildSwitcher(mod) {
                 break;
             }
             case 'debug': toggleDebug(); break;
+            // Отладка панели кнопок: журнал bar-debug.log, строка состояния на панели
+            case 'bardebug': {
+                const v = (args[0] || '').toLowerCase();
+                const on = v === 'on' ? true : v === 'off' ? false : !S().gui.barDebug;
+                const file = gui.setBarDebug(on);
+                msg(on ? T('Отладка панели включена. Журнал: {file}. На панели появилась строка состояния: часы в ней идут каждую секунду. Когда панель зависнет, наберите /8 build bartest и пришлите файл журнала.', { file })
+                    : T('Отладка панели выключена. Журнал остался: {file}', { file }));
+                break;
+            }
+            case 'bartest': gui.barTest(); break;
+            case 'barreset': gui.restartBar(); msg(T('Панель кнопок пересоздана.')); break;
             case 'forget':
                 core.forgetLearned();
                 msg(T('Выученные пакеты забыты. Переключите всё вручную один раз, чтобы мод выучил их заново.'));

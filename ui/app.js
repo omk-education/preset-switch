@@ -420,9 +420,11 @@ $('btn-forget').replaceWith((() => {
     return b;
 })());
 $('btn-reset-window').addEventListener('click', () => send('resetWindow'));
+$('btn-bartest').addEventListener('click', () => send('barTest'));
+$('btn-barreset').addEventListener('click', () => send('barReset'));
 for (const nav of document.querySelectorAll('#side .nav')) nav.addEventListener('click', () => setView(nav.dataset.view));
 // Вернуть вид кнопок по умолчанию
-const LOOK_DEFAULTS = { 'gui.iconSize': 56, 'gui.iconPadding': -1, 'gui.radius': 10, 'gui.labels': true, 'gui.layout': 'row', 'gui.iconColor': '', 'gui.buttonBg': true,
+const LOOK_DEFAULTS = { 'gui.iconSize': 56, 'gui.iconPadding': -1, 'gui.iconShadow': true, 'gui.radius': 10, 'gui.labels': true, 'gui.layout': 'row', 'gui.iconColor': '', 'gui.buttonBg': true,
     'gui.buttonBgColor': '', 'gui.buttonBgOpacity': 100, 'gui.buttonBorder': true, 'gui.borderColor': '', 'gui.borderWidth': 1,
     'gui.activeIconColor': '', 'gui.activeBgColor': '', 'gui.activeBorderColor': '' };
 $('btn-reset-look').replaceWith((() => {

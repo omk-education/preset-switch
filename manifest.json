@@ -1,19 +1,19 @@
 {
     "files": {
-        "README.en.md": "523aed04865a5a510f825692cc5797968b1fdabdfaf130a8a486309a05255f34",
-        "README.md": "9a1892040f9c325d518364017f17fbad63166cce3668d6766e8f0f5dd5226e5f",
-        "index.js": "a052ee03b0035306077d80d3f36fe9f1efae7b039710f92a40d2993a2f8b9202",
-        "lib/gui.js": "44fdb9ab2e798b70b977cc569f46e380423d701086aaab8a12f66fc0a3700590",
-        "module.json": "ca2e440e8ed1727584a2eb274e973a9d686a5384747fe2c343746cf98fd5c188",
-        "settings_migrator.js": "063a999ca0ccb05d913164dc49bc19913285d69059331d201236bbc4470a8e08",
-        "ui/app.js": "e4eb87e8a233dbafd5fca259014d1c471e14f87d97daa29c1fff7fad7acf658f",
-        "ui/bar.html": "cbf144c6c1e8a9f8a318ae93da4fa27b1cb49f713829a359f414401b4452462b",
-        "ui/bar.js": "19b46e4ed09f22a9f88815a4672690e9da2b76ab5d46436b363454ed3fbbd9e5",
-        "ui/common.js": "78855431fcb789d1c060830fda8545762ff20094a09753e4af4a274907cd5b66",
-        "ui/i18n.js": "90164d5baabb5fae676d35e863e0cbdcb505f4a75d8cc1035c3684cdd04b23c1",
+        "README.en.md": "3aa9ff14ca05bf6a7a0c92437ae97476869d44c930687c88f7e9dce7ce2c499c",
+        "README.md": "f12257024bbb03faadf9b7b69e0ff5ca5b2145a303a72a0a58441bd14ba348a9",
+        "index.js": "a1be1bfe03d37059b33ef86633ca4038f7190906cfb1d900d32b7eb5115c0864",
+        "lib/gui.js": "fbd25edb749a4de2cbf6e07ac60c582ee524c5c939142058416956f43ca0f2fe",
+        "module.json": "cef1209be736ad8a8d48d47e333c085799d25c0e1ab0182ed151165f451e20a7",
+        "settings_migrator.js": "4a8870f009b0024cd923c6eb1e3d308c5738212d7e18e87bab1fdc6fa6524be4",
+        "ui/app.js": "5129b5d4b0b6c7981e2ca48312735291f31bab1a93d9f3c9e861c140f1d6c6cb",
+        "ui/bar.html": "aec132189bbfcd3477172d8793214504a7fe0caae428f8f00b627a6f8babf734",
+        "ui/bar.js": "50631b8606d791bc847fa5851c7b2ab8e0aa48224065913b6352e0f7d6dd2a18",
+        "ui/common.js": "355d3a9e08b1a8e34cba709704bae32f2ad5142db1ab78bb942e24381fc82bda",
+        "ui/i18n.js": "b1e06eb663087e8747bda0099749905c6a0fafc8a919f2a61faabb7b390dfdeb",
         "ui/icon.png": "153c6b94c62a6de3bd11694f61834e5c937fbfebb45621132679adca35b2f156",
         "ui/icons.js": "d4cfa0f2df2b80fe722ec641ad12add7ac3bc5335576f0f8baa0953c3a7646e5",
-        "ui/index.html": "f3a8e14e7404cebe79aff334960d6c4e502a0aef7674768ec8a1d6de7185336b",
-        "ui/style.css": "0493556bb768788161cf9920b1417992d01ec7373bb2826fdd91cba06e67a0b2"
+        "ui/index.html": "fd36a7bd4ca9022d9a4c6f3c5e53736cee32c5ac0b5cb162b49616d414a6ec2d",
+        "ui/style.css": "aa668cff642dda213716d1da5b3293779b45bdfff8a69d83afeb1d3207bdc34a"
     }
 }

@@ -10,6 +10,7 @@ let state = null;
 
 function render(s) {
     state = s;
+    dbgState(s);
     const o = s.options;
     setLanguage(o.language || 'ru');
     applyLook(o);
@@ -91,6 +92,77 @@ window.addEventListener('blur', endDrag);
 document.addEventListener('click', e => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); swallowClick = false; } }, true);
 
 handlers.state = render;
+
+// ---------------------------------------------------------------- отладка (/8 build bardebug)
+// Строка под кнопками: часы (идут каждую секунду, если страница жива), номер последнего состояния от мода,
+// счётчики нажатий и последнее событие. События мыши и окна уходят в журнал мода (bar-debug.log).
+const dbg = { on: false, seq: 0, stateAt: 0, down: 0, up: 0, click: 0, sent: 0, last: '-', lastAt: 0, ticks: 0, rafAt: 0, timer: null, queue: [] };
+function dbgState(s) {
+    dbg.seq = s.seq || 0; dbg.stateAt = Date.now();
+    const on = !!(s.options && s.options.barDebug);
+    if (on === dbg.on) { dbgPaint(); return; }
+    dbg.on = on;
+    $('dbg').classList.toggle('hidden', !on);
+    clearInterval(dbg.timer);
+    if (on) {
+        dbg.timer = setInterval(() => { dbg.ticks++; dbgPaint(); dbgFlush(); }, 1000);
+        dbgEvent(`debug on: ${navigator.userAgent.replace(/.*(Chrome\/[\d.]+).*(Electron\/[\d.]+).*/, '$1 $2')} dpr=${devicePixelRatio} ${innerWidth}x${innerHeight}`);
+    }
+    dbgPaint();
+}
+function dbgPaint() {
+    if (!dbg.on) return;
+    const t = new Date().toTimeString().slice(0, 8);
+    $('dbg').textContent = `${t} #${dbg.seq} ↓${dbg.down} ↑${dbg.up} ✓${dbg.click} ${dbg.last}`;
+    requestAnimationFrame(() => { dbg.rafAt = Date.now(); });
+}
+function dbgEvent(text) {
+    dbg.last = text.split(' ')[0]; dbg.lastAt = Date.now();
+    if (!dbg.on) return;
+    dbg.queue.push(`${new Date().toTimeString().slice(0, 8)} ${text}`);
+    if (dbg.queue.length > 50) dbg.queue.shift();
+    dbgPaint();
+}
+function dbgFlush() {
+    if (!dbg.queue.length) return;
+    send('dbg', dbg.queue.join(' ; '));
+    dbg.queue = [];
+}
+const targetName = t => (t && t.closest ? (t.closest('.cbtn') ? `button "${(t.closest('.cbtn').title || '').split(' · ')[0]}"` : t.closest('.bar-tools') ? `tools ${t.closest('button') ? t.closest('button').id : ''}` : t.id || t.tagName) : '?');
+for (const ev of ['pointerdown', 'pointerup', 'click', 'pointercancel', 'lostpointercapture'])
+    document.addEventListener(ev, e => {
+        if (ev === 'pointerdown') dbg.down++;
+        if (ev === 'pointerup') dbg.up++;
+        if (ev === 'click') dbg.click++;
+        dbgEvent(`${ev} ${targetName(e.target)} btn=${e.button} at ${e.clientX},${e.clientY}${drag ? ` drag=${drag.moving ? 'moving' : 'armed'}` : ''}${swallowClick ? ' SWALLOWED' : ''}`);
+    }, true);
+for (const ev of ['mouseenter', 'mouseleave']) document.documentElement.addEventListener(ev, () => dbgEvent(ev));
+document.addEventListener('visibilitychange', () => dbgEvent(`visibility ${document.visibilityState}`));
+window.addEventListener('focus', () => dbgEvent('window focus'));
+window.addEventListener('blur', () => dbgEvent('window blur'));
+window.addEventListener('resize', () => dbgEvent(`resize ${innerWidth}x${innerHeight}`));
+
+// /8 build bartest: самопроверка страницы
+handlers.diag = () => {
+    const ago = t => (t ? `${((Date.now() - t) / 1000).toFixed(1)}s` : 'never');
+    const first = document.querySelector('#bar .cbtn');
+    let hit = '-';
+    if (first) {
+        const r = first.getBoundingClientRect();
+        const el2 = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        hit = el2 ? (first.contains(el2) ? 'button OK' : `COVERED by ${el2.id || el2.className || el2.tagName}`) : 'nothing (outside window?)';
+    }
+    const info = [
+        `visibility=${document.visibilityState} hasFocus=${document.hasFocus()} hover=${document.body.classList.contains('hover')}`,
+        `state #${state && state.seq} received ${ago(dbg.stateAt)} ago, busy=${state && state.busy} inCombat=${state && state.inCombat}`,
+        `buttons=${document.querySelectorAll('#bar .cbtn').length} blocked=${document.querySelectorAll('#bar .cbtn.blocked').length} hit-test=${hit}`,
+        `drag=${drag ? JSON.stringify(drag) : 'none'} swallowClick=${swallowClick} bodyClass="${document.body.className}"`,
+        `events: down=${dbg.down} up=${dbg.up} click=${dbg.click} last=${dbg.last} ${ago(dbg.lastAt)} ago`,
+        `window ${innerWidth}x${innerHeight} at ${screenX},${screenY} dpr=${devicePixelRatio}`,
+        `raf ${ago(dbg.rafAt)} ago, ticks=${dbg.ticks}`
+    ].join(' | ');
+    send('diag', info);
+};
 // Сторож (lib/gui.js): отвечаем с кадра отрисовки — так мод видит, что окно живо и рисуется
 handlers.ping = id => {
     let done = false;
