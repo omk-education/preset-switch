@@ -32,7 +32,9 @@ function render(s) {
 
     const shown = s.builds.filter(b => b.showOnBar !== false);
     if (!shown.length) {
-        box.append(el('button', { class: 'bar-empty', on: { click: () => send('openManager') } }, !s.character ? tr('Зайдите в игру') : (s.builds.length ? tr('Все билды скрыты с панели') : tr('Нет билдов'))));
+        const empty = el('button', { class: 'bar-empty' }, !s.character ? tr('Зайдите в игру') : (s.builds.length ? tr('Все билды скрыты с панели') : tr('Нет билдов')));
+        empty.__act = () => send('openManager');
+        box.append(empty);
     }
     const blocked = s.busy || (s.inCombat && o.blockInCombat);
     for (const b of shown) {
@@ -40,7 +42,9 @@ function render(s) {
         if (b.hotkey) title.push(b.hotkey);
         if (s.inCombat && o.blockInCombat) title.push(tr('недоступно в бою'));
         // Решение «можно ли» принимает мод: панель могла не получить свежее состояние (например, конец боя)
-        box.append(barButton(b, o, { blocked, title: title.join(' · '), onClick: () => send('apply', b.name) }));
+        const btn = barButton(b, o, { blocked, title: title.join(' · ') });
+        btn.__act = () => send('apply', b.name);
+        box.append(btn);
     }
     requestAnimationFrame(fit);
 }
@@ -57,8 +61,11 @@ function fit() {
 // Зажали кнопку мыши на панели (в том числе на кнопке билда) и повели — панель едет за курсором.
 // Позицию считает мод по реальному курсору; сдвиг меньше 5 px — обычное нажатие.
 let drag = null, swallowClick = false;
+let downBtn = null, downAt = 0, lastActAt = 0, lastActBtn = null;
 document.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || e.target.closest('.bar-tools') || (state && state.options.barLocked)) return;
+    if (e.button !== 0) return;
+    downBtn = e.target.closest('button'); downAt = Date.now();
+    if (e.target.closest('.bar-tools') || (state && state.options.barLocked)) return;
     drag = { x: e.screenX, y: e.screenY, moving: false, id: e.pointerId };
 });
 document.addEventListener('pointermove', e => {
@@ -85,11 +92,31 @@ function endDrag() {
     drag = null;
     document.body.classList.remove('dragging');
 }
-document.addEventListener('pointerup', endDrag);
-document.addEventListener('pointercancel', endDrag);
+// Нажатие кнопки срабатывает по отпусканию мыши (pointerup), а не по click.
+// Окно без фокуса (focusable: false) в Windows после скрытия и показа иногда перестаёт получать
+// нажатие мыши (нет pointerdown и click), а отпускание приходит — по нему и работаем.
+document.addEventListener('pointerup', e => {
+    const moved = !!(drag && drag.moving);
+    endDrag();
+    if (e.button !== 0 || moved) { downBtn = null; return; }
+    const btn = e.target.closest('button');
+    const orphan = !downBtn || Date.now() - downAt > 5000;
+    const pressedOther = !orphan && downBtn !== btn;
+    downBtn = null;
+    if (!btn || !btn.__act || pressedOther) return;
+    if (btn === lastActBtn && Date.now() - lastActAt < 300) return; // двойная доставка
+    lastActBtn = btn; lastActAt = Date.now();
+    if (orphan) {
+        // Мышь «залипла» в Chromium: просим мод сбросить состояние ввода окна
+        dbgEvent('orphan pointerup: no pointerdown before it, acting anyway');
+        send('inputStuck');
+    }
+    btn.__act();
+});
+document.addEventListener('pointercancel', () => { endDrag(); downBtn = null; });
 window.addEventListener('blur', endDrag);
-// После перетаскивания не включаем билд, на котором отпустили кнопку
-document.addEventListener('click', e => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); swallowClick = false; } }, true);
+// Обычный click не используем (см. выше), но гасим его, чтобы ничего не сработало дважды
+document.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); swallowClick = false; }, true);
 
 handlers.state = render;
 
@@ -172,7 +199,7 @@ handlers.ping = id => {
 };
 document.documentElement.addEventListener('mouseenter', () => document.body.classList.add('hover'));
 document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('hover'));
-$('b-manager').addEventListener('click', () => send('openManager'));
-$('b-lock').addEventListener('click', () => send('toggleLock'));
-$('b-close').addEventListener('click', () => send('close'));
+$('b-manager').__act = () => send('openManager');
+$('b-lock').__act = () => send('toggleLock');
+$('b-close').__act = () => send('close');
 send('ready');

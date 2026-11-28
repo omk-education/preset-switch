@@ -359,3 +359,7 @@ button.chip:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* ---------- отладка панели ---------- */
 .bar-dbg { width: 0; min-width: 100%; box-sizing: border-box; font: 10px/1.3 Consolas, monospace; color: #9fe870; background: rgba(0,0,0,.75); padding: 1px 6px; white-space: nowrap; overflow: hidden; max-width: 100%; }
+
+/* ---------- свечение выключено (настройка «Свечение») ---------- */
+.bar:not(.glow) .cbtn.active .big, .bar:not(.glow) .big:hover:not(:disabled) { box-shadow: none; }
+.bar:not(.glow).no-bg .cbtn:hover .big .ico, .bar:not(.glow).no-bg .cbtn.active .big .ico { filter: var(--ish); }

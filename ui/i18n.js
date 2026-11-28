@@ -269,6 +269,10 @@ DICT.en = {
     'build list | show <имя> | del <имя> | part <имя> equip|costume|servant|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | forget | on | off': 'build list | show <name> | del <name> | part <name> equip|costume|servant|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | forget | on | off',
     'Пример: build part tank equip off (части: equip, costume, servant, talents, crests, polish)': 'Example: build part tank equip off (parts: equip, costume, servant, talents, crests, polish)',
     'Все билды скрыты с панели': 'All builds are hidden from the bar',
+    // ---------------------------------------------------------------- 4.7.1: свечение
+    'Свечение': 'Glow',
+    'Ореол вокруг включённого билда и кнопки под курсором. Без него включённый билд виден по рамке и цветам': 'Halo around the active build and the button under the cursor. Without it the active build is shown by its border and colors',
+
     // ---------------------------------------------------------------- 4.7: тень иконки, отладка панели
     'build list | show <имя> | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off': 'build list | show <name> | del <name> | part <name> equip|costume|servant|cards|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off',
     'Отладка панели включена. Журнал: {file}. На панели появилась строка состояния: часы в ней идут каждую секунду. Когда панель зависнет, наберите /8 build bartest и пришлите файл журнала.': 'Bar debugging is on. Log: {file}. The bar now has a status line whose clock ticks every second. When the bar freezes, type /8 build bartest and send the log file.',

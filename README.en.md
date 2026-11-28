@@ -152,7 +152,7 @@ If the bar freezes, turn on its log: `/8 build bardebug` (or "Data" → "Bar deb
 | Section | What you can change |
 |---|---|
 | Button bar | show on login, always on top, keep the game focused, hide when the game is inactive, lock the bar, transparent bar, opacity and idle opacity |
-| Button look | size, icon padding, icon shadow, corner radius, labels, layout; icon color, background, border and its width; icon, background and border colors of the active build |
+| Button look | size, icon padding, glow, icon shadow, corner radius, labels, layout; icon color, background, border and its width; icon, background and border colors of the active build |
 | Interface | open on login, always on top, scale, theme (TERA, Graphite, Crimson, Emerald, Light), language |
 | Switching | summon the servant on login, no switching in combat, behavior while an interaction window is open, delay between packets, hotkeys |
 | Notifications | how long to show results, also post to chat, confirm delete and overwrite |
