@@ -3,3 +3,4 @@ config.json
 node_modules/
 bar-debug.log
 bar-debug.log.old
+backups/

@@ -16,13 +16,13 @@ const DefaultSettings = {
     shortcuts: ['tank', 'dd'],
 
     // Действие, если открыто окно взаимодействия (NPC, банк, торговля…), а символы нужно сменить:
-    //   'single' — ставить символы по одному (сервер так разрешает), 'skip' — не трогать символы, 'abort' — не переключать билд
+    //   'single' — ставить символы по одному (сервер так разрешает), 'skip' — не трогать символы, 'abort' — не переключать пресет
     crestsWhenBusy: 'single',
 
-    // Вызывать помощника активного билда при входе в игру
+    // Вызывать помощника активного пресета при входе в игру
     summonOnLogin: true,
 
-    // Глобальные горячие клавиши билдов (только TeraToolbox.exe)
+    // Глобальные горячие клавиши пресетов (только TeraToolbox.exe)
     hotkeysEnabled: true,
 
     // Дублировать результат переключения из окна в чат
@@ -50,12 +50,12 @@ const DefaultSettings = {
         radius: 10,           // скругление углов, px
         iconPadding: -1,
         iconShadow: true,     // тень под иконкой
-        glow: true,           // свечение включённого билда и кнопки под курсором
+        glow: true,           // свечение включённого пресета и кнопки под курсором
         barDebug: false,      // отладка панели: журнал bar-debug.log и строка состояния на панели      // отступ иконки от края кнопки, px (-1 — авто)
-        iconColor: '',        // цвет иконок ('' — цвет билда)
-        activeIconColor: '',  // включённый билд: цвет иконки ('' — как у обычной)
-        activeBgColor: '',    // включённый билд: цвет фона ('' — как у обычной)
-        activeBorderColor: '', // включённый билд: рамка и свечение ('' — золотой цвет темы)
+        iconColor: '',        // цвет иконок ('' — цвет пресета)
+        activeIconColor: '',  // включённый пресет: цвет иконки ('' — как у обычной)
+        activeBgColor: '',    // включённый пресет: цвет фона ('' — как у обычной)
+        activeBorderColor: '', // включённый пресет: рамка и свечение ('' — золотой цвет темы)
         transparentBg: false, // прозрачная панель: над игрой видны только кнопки
         barPosition: null,    // [x, y] — запоминается автоматически
         // окно управления
@@ -79,13 +79,13 @@ const DefaultSettings = {
         polishListRequest: null // { off, hex } — запрос списка улучшений
     },
 
-    // Свои иконки: id -> { name, svg, tint } (tint — перекрашивать в цвет билда)
+    // Свои иконки: id -> { name, svg, tint } (tint — перекрашивать в цвет пресета)
     customIcons: {},
 
-    // Сохранённые билды по персонажам
+    // Сохранённые пресеты по персонажам
     characters: {},
 
-    // Общие билды: общие поля + perChar[персонаж] — содержимое каждого персонажа
+    // Общие пресеты: общие поля + perChar[персонаж] — содержимое каждого персонажа
     shared: { builds: {} }
 };
 
@@ -116,7 +116,7 @@ module.exports = function MigrateSettings(from_ver, to_ver, settings) {
     if (from_ver < 14 && Array.isArray(result.gui.size) && result.gui.size[0] < 600) result.gui.size = [600, Math.max(560, result.gui.size[1] | 0)];
     // 4.8: отладка панели выключается (включалась для поиска зависания кнопок)
     if (from_ver < 15) result.gui.barDebug = false;
-    // 4.5: общие билды
+    // 4.5: общие пресеты
     if (!result.shared || typeof result.shared !== 'object' || !result.shared.builds) result.shared = { builds: {} };
     return result;
 };

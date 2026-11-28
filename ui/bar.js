@@ -1,6 +1,6 @@
 'use strict';
 
-/* Панель кнопок билдов поверх игры. */
+/* Панель кнопок пресетов поверх игры. */
 /* global $, el, tr, send, handlers, colorOf, applyLook, collectStatic, setLanguage, installIcons, installCustomIcons, iconEl */
 
 installIcons();
@@ -32,7 +32,7 @@ function render(s) {
 
     const shown = s.builds.filter(b => b.showOnBar !== false);
     if (!shown.length) {
-        const empty = el('button', { class: 'bar-empty' }, !s.character ? tr('Зайдите в игру') : (s.builds.length ? tr('Все билды скрыты с панели') : tr('Нет билдов')));
+        const empty = el('button', { class: 'bar-empty' }, !s.character ? tr('Зайдите в игру') : (s.builds.length ? tr('Все пресеты скрыты с панели') : tr('Нет пресетов')));
         empty.__act = () => send('openManager');
         box.append(empty);
     }
@@ -58,7 +58,7 @@ function fit() {
 }
 
 // ---------------------------------------------------------------- перетаскивание
-// Зажали кнопку мыши на панели (в том числе на кнопке билда) и повели — панель едет за курсором.
+// Зажали кнопку мыши на панели (в том числе на кнопке пресета) и повели — панель едет за курсором.
 // Позицию считает мод по реальному курсору; сдвиг меньше 5 px — обычное нажатие.
 let drag = null, swallowClick = false;
 let downBtn = null, downAt = 0, lastActAt = 0, lastActBtn = null;

@@ -1,6 +1,6 @@
 'use strict';
 
-/* Окно управления: билды, редактор, настройки. */
+/* Окно управления: пресеты, редактор, настройки. */
 /* global ICON_GROUPS, ICONS, ICON_COLORS, installIcons, installCustomIcons, sanitizeSvg, iconEl,
    $, el, tr, send, handlers, colorOf, applyLook, collectStatic, setLanguage, I18N */
 
@@ -8,7 +8,7 @@ installIcons();
 
 let state = null;
 let view = 'main';            // main | страница настроек: bar, look, window, switch, notify, data
-let editing = null;           // имя билда в редакторе
+let editing = null;           // имя пресета в редакторе
 const CUSTOM_TAB = 'Свои';
 let iconTab = ICON_GROUPS[0].name;
 let lastToastTime = 0, toastTimer = null;
@@ -65,7 +65,7 @@ function renderMain(s) {
     const now = $('now-build');
     if (s.busy) { now.textContent = tr('Переключение…'); now.className = 'now-value'; }
     else if (active.length) { now.textContent = active.join(', '); now.className = 'now-value'; }
-    else { now.textContent = s.character ? tr('Не совпадает ни с одним билдом') : tr('Нет персонажа'); now.className = 'now-value none'; }
+    else { now.textContent = s.character ? tr('Не совпадает ни с одним пресетом') : tr('Нет персонажа'); now.className = 'now-value none'; }
     // Что сейчас в игре — одной строкой
     const c = s.current, q = v => (v === null || v === undefined ? '?' : v);
     $('now-detail').textContent = s.character ? [
@@ -81,7 +81,7 @@ function renderMain(s) {
     box.textContent = '';
     if (!s.character) { box.append(el('div', { class: 'empty' }, tr('Зайдите на персонажа.'))); }
     else if (!s.builds.length) {
-        box.append(el('div', { class: 'empty' }, tr('Билдов пока нет. Настройте в игре экипировку, символы, таланты и улучшения умений, впишите имя выше (например, tank) и нажмите «Сохранить текущее».')));
+        box.append(el('div', { class: 'empty' }, tr('Пресетов пока нет. Настройте в игре экипировку, символы, таланты и улучшения умений, впишите имя выше (например, tank) и нажмите «Сохранить текущее».')));
     }
     $('legend').classList.toggle('hidden', !s.builds.length);
     for (const b of s.builds) {
@@ -90,11 +90,11 @@ function renderMain(s) {
             el('button', { class: 'big', title: tr('Включить «{name}»', { name: b.name }) + (b.hotkey ? ` (${b.hotkey})` : ''), disabled: blocked, style: colorOf(b) ? `color:${colorOf(b)}` : null, on: { click: () => send('apply', b.name) } }, iconEl(b.icon)),
             el('div', { class: 'card-body' },
                 el('div', { class: 'card-head' },
-                    el('button', { class: 'name', title: tr('Настроить билд'), on: { click: () => openEditor(b.name) } }, b.name),
+                    el('button', { class: 'name', title: tr('Настроить пресет'), on: { click: () => openEditor(b.name) } }, b.name),
                     b.active ? el('span', { class: 'tag tag-active' }, tr('включён')) : null,
                     b.hotkey ? el('span', { class: 'tag tag-key', title: tr('Горячая клавиша') }, b.hotkey) : null,
                     b.showOnBar === false ? el('span', { class: 'tag tag-hidden', title: tr('Не показывается на панели кнопок') }, tr('не на панели')) : null,
-                    b.scope === 'shared' ? el('span', { class: 'tag tag-shared', title: tr('Общий билд: кнопка есть у всех персонажей') }, tr('общий')) : null),
+                    b.scope === 'shared' ? el('span', { class: 'tag tag-shared', title: tr('Общий пресет: кнопка есть у всех персонажей') }, tr('общий')) : null),
                 el('div', { class: 'chips' },
                     b.equip !== null && b.equip !== undefined ? chip(tr('Экипировка {n}', { n: b.equip }), b.match.equip, !partOn(b, 'equip'), () => togglePart(b, 'equip')) : null,
                     b.costume ? chip(tr('Костюмы {n}', { n: b.costume }), b.match.costume, !partOn(b, 'costume'), () => togglePart(b, 'costume')) : null,
@@ -106,7 +106,7 @@ function renderMain(s) {
                 b.unsaved ? el('div', { class: 'warn unsaved-row' }, tr('Для этого персонажа ещё не сохранён: настройте всё в игре и сохраните.'),
                     el('button', { class: 'small', on: { click: () => send('save', b.name) } }, tr('Сохранить для персонажа'))) : null,
                 b.missing.length ? el('div', { class: 'warn', title: tr('Один раз переключите это в игре вручную, и мод запомнит') }, tr('Нужно выучить: {list}', { list: b.missing.join(', ') })) : null),
-            el('button', { class: 'win edit-btn', title: tr('Настроить билд'), on: { click: () => openEditor(b.name) } },
+            el('button', { class: 'win edit-btn', title: tr('Настроить пресет'), on: { click: () => openEditor(b.name) } },
                 pencilIcon())
         ));
     }
@@ -119,7 +119,7 @@ function pencilIcon() {
     return t.content.firstChild;
 }
 
-// ---------------------------------------------------------------- редактор билда
+// ---------------------------------------------------------------- редактор пресета
 function openEditor(name) {
     editing = name;
     const b = state && state.builds.find(x => x.name === name);
@@ -183,6 +183,7 @@ function renderEditor() {
         : (!state.options.hotkeysEnabled ? tr('Горячие клавиши выключены в настройках.') : tr('Работает и когда окно свёрнуто. Сочетание перехватывается у всех программ, включая игру, поэтому выбирайте свободное: например, Ctrl+Alt+1 или F9.'));
     renderParts(b);
     $('ed-showbar').checked = b.showOnBar !== false;
+    $('ed-export').disabled = !!b.unsaved;
     for (const btn of $('ed-scope').querySelectorAll('button')) btn.classList.toggle('on', btn.dataset.scope === b.scope);
     $('ed-scope-hint').textContent = b.scope === 'shared'
         ? tr('Общий: имя, иконка, цвет, клавиша и части общие для всех персонажей, а экипировку, символы, таланты и прочее каждый персонаж сохраняет своё. Сохранён у: {list}.', { list: b.sharedChars && b.sharedChars.length ? b.sharedChars.join(', ') : tr('нет') })
@@ -208,10 +209,10 @@ function renderCustomTools(b) {
         const tint = el('input', { type: 'checkbox', checked: !!icon.tint, on: { change: e => send('iconTint', b.icon, e.target.checked) } });
         box.append(el('div', { class: 'custom-row' },
             el('span', { class: 'custom-name', title: icon.name }, icon.name),
-            el('label', { class: 'check', title: tr('Залить иконку цветом билда. Выключите для многоцветных иконок.') }, tint, tr('Цвет билда')),
+            el('label', { class: 'check', title: tr('Залить иконку цветом пресета. Выключите для многоцветных иконок.') }, tint, tr('Цвет пресета')),
             confirmButton(tr('Удалить иконку'), tr('Удалить?'), 'danger', () => send('deleteIcon', b.icon))));
     }
-    box.append(el('p', { class: 'hint' }, tr('Нажмите «+» или перетащите сюда .svg файлы (до 150 КБ). Скрипты, внешние ссылки и встроенные картинки из файла удаляются. Одноцветные иконки сразу красятся в цвет билда.')));
+    box.append(el('p', { class: 'hint' }, tr('Нажмите «+» или перетащите сюда .svg файлы (до 150 КБ). Скрипты, внешние ссылки и встроенные картинки из файла удаляются. Одноцветные иконки сразу красятся в цвет пресета.')));
 }
 
 async function uploadSvgFiles(files) {
@@ -245,6 +246,11 @@ sheetBody.addEventListener('drop', e => { e.preventDefault(); sheetBody.classLis
 
 $('ed-close').addEventListener('click', closeEditor);
 $('ed-done').addEventListener('click', closeEditor);
+// Копия: мод создаёт её и присылает openEditor с новым именем
+$('ed-copy').addEventListener('click', () => { if (!editing) return; const name = editing; closeEditor(); send('copy', name); });
+$('ed-export').addEventListener('click', () => editing && send('exportPreset', editing));
+handlers.openEditor = name => { if (view !== 'main') setView('main'); openEditor(name); };
+$('btn-import').addEventListener('click', () => send('importFile'));
 for (const btn of $('ed-scope').querySelectorAll('button'))
     btn.addEventListener('click', () => editing && send('scope', editing, btn.dataset.scope));
 $('ed-showbar').addEventListener('change', e => editing && send('update', editing, { showOnBar: e.target.checked }));
@@ -286,7 +292,7 @@ function renderParts(b) {
                     el('span', { class: 'slot' }, it.slotName), el('span', { class: 'iname' }, it.name), el('span', { class: 'mark' }, it.equipped ? '✓' : '')))));
         }
     }
-    box.append(el('p', { class: 'hint' }, tr('Выключенное мод не трогает при переключении: например, только таланты и улучшения, а экипировку и символы вы меняете сами. Плашки на карточке билда тоже переключаются нажатием.')));
+    box.append(el('p', { class: 'hint' }, tr('Выключенное мод не трогает при переключении: например, только таланты и улучшения, а экипировку и символы вы меняете сами. Плашки на карточке пресета тоже переключаются нажатием.')));
 }
 
 // Захват сочетания клавиш в формате Electron Accelerator
@@ -432,6 +438,8 @@ $('btn-forget').replaceWith((() => {
 })());
 $('btn-reset-window').addEventListener('click', () => send('resetWindow'));
 $('btn-bartest').addEventListener('click', () => send('barTest'));
+$('btn-backup').addEventListener('click', () => send('exportBackup'));
+$('btn-import2').addEventListener('click', () => send('importFile'));
 $('btn-barreset').addEventListener('click', () => send('barReset'));
 for (const nav of document.querySelectorAll('#side .nav')) nav.addEventListener('click', () => setView(nav.dataset.view));
 // Вернуть вид кнопок по умолчанию
@@ -450,7 +458,7 @@ function setView(v) {
     if (state) render(state);
 }
 
-// Пример панели на странице «Вид кнопок»: билды персонажа (или образцы), первый — включённый, если включённого нет
+// Пример панели на странице «Вид кнопок»: пресеты персонажа (или образцы), первый — включённый, если включённого нет
 function renderLookPreview(s) {
     const o = s.options;
     const box = $('look-bar');

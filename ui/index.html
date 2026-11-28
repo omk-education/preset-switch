@@ -25,7 +25,7 @@
 <div class="shell">
 <!-- ======================= Боковое меню ======================= -->
 <nav class="side" id="side">
-    <button class="nav" data-view="main" title="Билды"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Билды</span></button>
+    <button class="nav" data-view="main" title="Пресеты"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Пресеты</span></button>
     <div class="nav-label">Настройки</div>
     <button class="nav" data-view="bar" title="Панель кнопок"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="5" height="8" rx="1.5"/><rect x="9.5" y="8" width="5" height="8" rx="1.5"/><rect x="16" y="8" width="5" height="8" rx="1.5"/></svg><span>Панель кнопок</span></button>
     <button class="nav" data-view="look" title="Вид кнопок"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-1-.9-1.4-.9-2.4 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Вид кнопок</span></button>
@@ -38,7 +38,7 @@
 </nav>
 
 <div class="content">
-<!-- ======================= Билды ======================= -->
+<!-- ======================= Пресеты ======================= -->
 <main id="view-main" class="view">
     <section class="now">
         <div class="now-row">
@@ -50,8 +50,9 @@
     </section>
 
     <section class="new">
-        <input id="new-name" maxlength="24" placeholder="Имя нового билда, например pvp" spellcheck="false">
-        <button id="btn-save" class="primary" title="Запомнить всё, что сейчас надето и выбрано в игре, как новый билд">+ Сохранить текущее</button>
+        <input id="new-name" maxlength="24" placeholder="Имя нового пресета" spellcheck="false">
+        <button id="btn-save" class="primary" title="Запомнить всё, что сейчас надето и выбрано в игре, как новый пресет">+ Сохранить текущее</button>
+        <button id="btn-import" class="small" title="Загрузить пресеты из файла: резервную копию или пресет, которым с вами поделились">Из файла…</button>
     </section>
 
     <section id="builds" class="builds"></section>
@@ -62,7 +63,7 @@
 <main id="view-settings" class="view hidden">
     <section class="page" data-page="bar">
         <h2>Панель кнопок</h2>
-        <p class="page-desc">Где и когда видна панель с кнопками билдов. Она показывается только на персонаже, на экране выбора персонажа её нет.</p>
+        <p class="page-desc">Где и когда видна панель с кнопками пресетов. Она показывается только на персонаже, на экране выбора персонажа её нет.</p>
         <div class="group">
             <div class="row" data-key="gui.barOnLogin" data-type="bool"><span>Показывать при входе в игру<small>Скрыть и вернуть: кнопка панели в заголовке или /8 build bar</small></span></div>
             <div class="row" data-key="gui.barOnTop" data-type="bool"><span>Поверх всех окон<small>Игра должна быть в режиме «Окно» или «Окно без рамки»</small></span></div>
@@ -85,7 +86,7 @@
             <h3>Форма</h3>
             <div class="row" data-key="gui.iconSize" data-type="range" data-min="32" data-max="96" data-step="4" data-unit=" px"><span>Размер кнопок</span></div>
             <div class="row" data-key="gui.iconPadding" data-type="range" data-min="-1" data-max="30" data-step="1" data-unit=" px" data-auto="авто"><span>Отступ иконки от края<small>Внутренний отступ от иконки до рамки кнопки</small></span></div>
-            <div class="row" data-key="gui.glow" data-type="bool"><span>Свечение<small>Ореол вокруг включённого билда и кнопки под курсором. Без него включённый билд виден по рамке и цветам</small></span></div>
+            <div class="row" data-key="gui.glow" data-type="bool"><span>Свечение<small>Ореол вокруг включённого пресета и кнопки под курсором. Без него включённый пресет виден по рамке и цветам</small></span></div>
             <div class="row" data-key="gui.iconShadow" data-type="bool"><span>Тень иконки<small>Тёмная тень под иконкой, чтобы она читалась на светлом фоне игры</small></span></div>
             <div class="row" data-key="gui.radius" data-type="range" data-min="0" data-max="30" data-step="1" data-unit=" px"><span>Скругление углов</span></div>
             <div class="row" data-key="gui.labels" data-type="bool"><span>Подписи под кнопками</span></div>
@@ -93,7 +94,7 @@
         </div>
         <div class="group">
             <h3>Обычная кнопка</h3>
-            <div class="row stack" data-key="gui.iconColor" data-type="color" data-palette="fg" data-auto="Цвет билда"><span>Цвет иконки<small>Радуга — цвет, выбранный в редакторе билда</small></span></div>
+            <div class="row stack" data-key="gui.iconColor" data-type="color" data-palette="fg" data-auto="Цвет пресета"><span>Цвет иконки<small>Радуга — цвет, выбранный в редакторе пресета</small></span></div>
             <div class="row" data-key="gui.buttonBg" data-type="bool"><span>Фон кнопок<small>Плитка под иконкой. Без неё остаются только иконки</small></span></div>
             <div class="row stack" data-key="gui.buttonBgColor" data-type="color" data-palette="bg" data-auto="По теме"><span>Цвет фона<small>Радуга — цвет темы</small></span></div>
             <div class="row" data-key="gui.buttonBgOpacity" data-type="range" data-min="0" data-max="100" data-step="5" data-unit="%"><span>Непрозрачность фона</span></div>
@@ -102,7 +103,7 @@
             <div class="row" data-key="gui.borderWidth" data-type="range" data-min="1" data-max="4" data-step="1" data-unit=" px"><span>Толщина рамки</span></div>
         </div>
         <div class="group">
-            <h3>Включённый билд</h3>
+            <h3>Включённый пресет</h3>
             <div class="row stack" data-key="gui.activeIconColor" data-type="color" data-palette="fg" data-auto="Как у обычной"><span>Цвет иконки<small>Радуга — как у обычной кнопки</small></span></div>
             <div class="row stack" data-key="gui.activeBgColor" data-type="color" data-palette="bg" data-auto="Как у обычной"><span>Цвет фона<small>Радуга — как у обычной кнопки</small></span></div>
             <div class="row stack" data-key="gui.activeBorderColor" data-type="color" data-palette="fg" data-auto="Золотой"><span>Цвет рамки и свечения<small>Радуга — золотой цвет темы. Без фона светится сама иконка</small></span></div>
@@ -124,13 +125,13 @@
 
     <section class="page" data-page="switch">
         <h2>Переключение</h2>
-        <p class="page-desc">Как мод переключает билды.</p>
+        <p class="page-desc">Как мод переключает пресеты.</p>
         <div class="group">
             <div class="row" data-key="blockInCombat" data-type="bool"><span>Не переключать в бою</span></div>
             <div class="row" data-key="crestsWhenBusy" data-type="select" data-options="single:По одному|skip:Не трогать символы|abort:Отменить переключение"><span>Если открыто окно взаимодействия<small>NPC, банк, торговля, крафт: сервер не меняет весь набор символов сразу</small></span></div>
             <div class="row" data-key="delay" data-type="range" data-min="200" data-max="1500" data-step="50" data-unit=" мс"><span>Пауза между пакетами<small>Больше — надёжнее, меньше — быстрее</small></span></div>
-            <div class="row" data-key="summonOnLogin" data-type="bool"><span>Вызывать помощника при входе в игру<small>Помощник последнего включённого билда. Если другой мод (например, auto-pet) уже вызвал его, повторно не вызывается</small></span></div>
-            <div class="row" data-key="hotkeysEnabled" data-type="bool"><span>Горячие клавиши билдов<small>Назначаются в редакторе билда (✎)</small></span></div>
+            <div class="row" data-key="summonOnLogin" data-type="bool"><span>Вызывать помощника при входе в игру<small>Помощник последнего включённого пресета. Если другой мод (например, auto-pet) уже вызвал его, повторно не вызывается</small></span></div>
+            <div class="row" data-key="hotkeysEnabled" data-type="bool"><span>Горячие клавиши пресетов<small>Назначаются в редакторе пресета (✎)</small></span></div>
         </div>
     </section>
 
@@ -154,6 +155,14 @@
                 <button class="small" id="btn-reset-window">Сбросить</button></div>
         </div>
         <div class="group">
+            <h3>Резервная копия и перенос</h3>
+            <div class="row static"><span>Сохранить резервную копию<small>Все пресеты всех персонажей, общие пресеты, свои иконки и выученные пакеты — в один файл. Подходит для переноса на другой компьютер. Также: /8 build backup</small></span>
+                <button class="small" id="btn-backup">Сохранить…</button></div>
+            <div class="row static"><span>Загрузить из файла<small>Резервную копию или пресет, которым с вами поделились. Существующие пресеты не меняются: если имя занято, новый получит суффикс -2. Также: /8 build import имя_файла</small></span>
+                <button class="small" id="btn-import2">Загрузить…</button></div>
+            <p class="hint group-note">Поделиться одним пресетом: редактор пресета → «В файл». У другого персонажа экипировка, костюмы и помощник из такого файла не переносятся — они привязаны к предметам владельца.</p>
+        </div>
+        <div class="group">
             <h3>Отладка панели кнопок</h3>
             <div class="row" data-key="gui.barDebug" data-type="bool"><span>Журнал отладки панели<small>Пишет события панели в файл bar-debug.log в папке мода и показывает на панели строку состояния: часы идут каждую секунду, пока панель жива. Также: /8 build bardebug</small></span></div>
             <div class="row static"><span>Проверить панель<small>Снимок окна панели и самопроверка страницы — в чат и в журнал. Также: /8 build bartest</small></span>
@@ -169,13 +178,13 @@
         </div>
     </section>
 </main>
-<!-- ======================= Редактор билда ======================= -->
+<!-- ======================= Редактор пресета ======================= -->
 <div class="sheet hidden" id="editor">
     <div class="sheet-body">
         <div class="sheet-head">
-            <button class="win" id="ed-close" title="К списку билдов"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button class="win" id="ed-close" title="К списку пресетов"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
             <div class="preview" id="ed-preview"></div>
-            <input id="ed-name" maxlength="24" spellcheck="false" title="Имя билда. Enter — сохранить">
+            <input id="ed-name" maxlength="24" spellcheck="false" title="Имя пресета. Enter — сохранить">
         </div>
 
         <section class="ed-sec">
@@ -223,6 +232,8 @@
         <div class="ed-actions">
             <button class="small" id="ed-up" title="Выше в списке и на панели">↑</button>
             <button class="small" id="ed-down" title="Ниже в списке и на панели">↓</button>
+            <button class="small" id="ed-copy" title="Создать копию этого пресета рядом с ним, чтобы сделать вариант"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Копировать</span></button>
+            <button class="small" id="ed-export" title="Сохранить этот пресет в файл, чтобы перенести или поделиться"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>В файл</span></button>
             <span class="grow"></span>
             <button class="small danger" id="ed-delete">Удалить</button>
             <button class="primary" id="ed-done">Готово</button>

@@ -376,3 +376,15 @@ button.chip:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 /* ---------- свечение выключено (настройка «Свечение») ---------- */
 .bar:not(.glow) .cbtn.active .big, .bar:not(.glow) .big:hover:not(:disabled) { box-shadow: none; }
 .bar:not(.glow).no-bg .cbtn:hover .big .ico, .bar:not(.glow).no-bg .cbtn.active .big .ico { filter: var(--ish); }
+
+/* ---------- перенос пресетов ---------- */
+.new #btn-import { flex: none; }
+.group-note { padding: 0 0 8px; }
+.ed-actions { flex-wrap: wrap; }
+.small:disabled { opacity: .45; }
+#ed-copy, #ed-export { display: inline-flex; align-items: center; gap: 5px; }
+#ed-copy svg, #ed-export svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 559px) {
+    #ed-copy span, #ed-export span { display: none; }
+    .ed-actions { flex-wrap: nowrap; }
+}

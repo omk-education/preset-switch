@@ -201,7 +201,7 @@ module.exports = function BuildSwitcher(mod) {
     // --- экипировка (tera-game-state inventory)
     // Слоты снаряжения: 1 оружие, 3 тело, 4 руки, 5 ноги, 6-7 серьги, 8-9 кольца, 10 ожерелье, 11 бельё,
     // 12 голова (циркулет), 13 лицо (маска), 19 пояс, 20 брошь, 22-23 реликвии.
-    // Костюмы — отдельная часть билда: 14 головной убор, 15 маска, 16 оружие (облик), 17 костюм, 18 спина, 21 следы.
+    // Костюмы — отдельная часть пресета: 14 головной убор, 15 маска, 16 оружие (облик), 17 костюм, 18 спина, 21 следы.
     const GEAR_SLOTS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 22, 23];
     const COSTUME_SLOTS = [14, 15, 16, 17, 18, 21];
     const SLOT_NAMES = { 1: 'оружие', 3: 'нагрудник', 4: 'перчатки', 5: 'обувь', 6: 'серьга', 7: 'серьга', 8: 'кольцо', 9: 'кольцо',
@@ -308,7 +308,7 @@ module.exports = function BuildSwitcher(mod) {
         const owned = dbid => !!inventory.dbids[dbid] || Object.values(inventory.dbids).some(x => String(x.dbid) === dbid);
         const missing = diff.filter(slot => !owned(saved[slot].dbid));
         const want = {};
-        // Берём всё надетое сейчас (чтобы не снять то, что билд не трогает), поверх — сохранённое
+        // Берём всё надетое сейчас (чтобы не снять то, что пресет не трогает), поверх — сохранённое
         for (const [slot, it] of Object.entries(inventory.equipment.slots)) {
             if (!it || it.dbid === undefined) continue;
             want[slot] = { slot: +slot, dbid: String(it.dbid), passivitySet: it.passivitySet | 0, crystals: (it.crystals || []).filter(Boolean) };
@@ -414,7 +414,7 @@ module.exports = function BuildSwitcher(mod) {
         return { text: T('помощник: не вызван {list}', { list: failed.join(', ') }), warn: true };
     }
 
-    // При входе в игру вызываем помощника активного билда (один раз, после первой загрузки мира)
+    // При входе в игру вызываем помощника активного пресета (один раз, после первой загрузки мира)
     let loginSummon = false;
     mod.game.on('enter_game', () => { loginSummon = true; });
     mod.game.on('leave_loading_screen', () => {
@@ -429,7 +429,7 @@ module.exports = function BuildSwitcher(mod) {
             busy = true;
             try {
                 const r = await applyServants(b.servants, Math.max(200, S().delay | 0));
-                const text = T('Вход в игру, билд «{name}»: {report}', { name: c.active, report: r.text });
+                const text = T('Вход в игру, пресет «{name}»: {report}', { name: c.active, report: r.text });
                 if (S().chatReports || r.warn) msg(text);
                 setReport(text, r.warn ? 'warn' : 'ok');
             } finally { busy = false; changed(); }
@@ -581,7 +581,7 @@ module.exports = function BuildSwitcher(mod) {
         });
     }
 
-    // ------------------------------------------------------------------ билды
+    // ------------------------------------------------------------------ пресеты
     function charName() { return mod.game.me.name; }
     function charData(create = false) {
         const name = charName();
@@ -590,9 +590,9 @@ module.exports = function BuildSwitcher(mod) {
         if (!chars[name] && create) chars[name] = { builds: {} };
         return chars[name] || null;
     }
-    // Билды бывают двух видов:
-    //   для персонажа — settings.characters[имя].builds[билд], видны только этому персонажу;
-    //   общие — settings.shared.builds[билд]: имя, иконка, цвет, клавиша, показ на панели и части общие,
+    // Пресеты бывают двух видов:
+    //   для персонажа — settings.characters[имя].builds[пресет], видны только этому персонажу;
+    //   общие — settings.shared.builds[пресет]: имя, иконка, цвет, клавиша, показ на панели и части общие,
     //   а содержимое (экипировка, символы, таланты…) у каждого персонажа своё: perChar[имя персонажа].
     const SNAP_KEYS = ['savedAt', 'crests', 'epPreset', 'polish', 'equip', 'costume', 'servants', 'cardPreset'];
     const COMMON_KEYS = ['icon', 'color', 'hotkey', 'showOnBar', 'parts', 'useCrests'];
@@ -601,7 +601,7 @@ module.exports = function BuildSwitcher(mod) {
         if (!S().shared.builds) S().shared.builds = {};
         return S().shared;
     }
-    // Все билды, видимые текущему персонажу: сначала свои, затем общие
+    // Все пресеты, видимые текущему персонажу: сначала свои, затем общие
     function entries() {
         const out = [];
         const c = charData(), char = charName();
@@ -611,7 +611,7 @@ module.exports = function BuildSwitcher(mod) {
         return out;
     }
     function entry(name) { return entries().find(e => e.name === name) || null; }
-    // Билд в «плоском» виде для чтения (для общего — общие поля + содержимое текущего персонажа)
+    // Пресет в «плоском» виде для чтения (для общего — общие поля + содержимое текущего персонажа)
     function resolve(e) {
         if (!e) return null;
         if (e.scope === 'char') return e.common;
@@ -621,7 +621,7 @@ module.exports = function BuildSwitcher(mod) {
         return r;
     }
     function getBuild(name) { return resolve(entry(name)); }
-    // Имя занято? Для общего билда проверяем всех персонажей, для билда персонажа — его и общие
+    // Имя занято? Для общего пресета проверяем всех персонажей, для пресета персонажа — его и общие
     function nameTaken(name, scope, except = null) {
         if (name === except) return false;
         if (sharedData().builds[name]) return true;
@@ -639,8 +639,8 @@ module.exports = function BuildSwitcher(mod) {
         return b.every(x => s.has(x));
     }
 
-    // Какие части билда переключать: equip — экипировка, talents — таланты, crests — символы (изученные умения),
-    // polish — улучшение умений. Старые билды хранили только useCrests.
+    // Какие части пресета переключать: equip — экипировка, talents — таланты, crests — символы (изученные умения),
+    // polish — улучшение умений. Старые пресеты хранили только useCrests.
     const PARTS = ['equip', 'costume', 'servant', 'cards', 'talents', 'crests', 'polish'];
     function partOn(b, part) {
         if (b.parts && b.parts[part] !== undefined) return !!b.parts[part];
@@ -679,13 +679,13 @@ module.exports = function BuildSwitcher(mod) {
 
         const ex = entry(name);
         if (ex && ex.scope === 'shared') {
-            // Общий билд: обновляем только содержимое этого персонажа
+            // Общий пресет: обновляем только содержимое этого персонажа
             if (!ex.common.perChar) ex.common.perChar = {};
             const snap = {};
             for (const k of SNAP_KEYS) if (b[k] !== undefined) snap[k] = b[k];
             ex.common.perChar[charName()] = snap;
         } else {
-            if (!ex && nameTaken(name, 'char')) { msg(T('Билд «{name}» уже есть.', { name })); return null; }
+            if (!ex && nameTaken(name, 'char')) { msg(T('Пресет «{name}» уже есть.', { name })); return null; }
             const old = ex ? ex.common : null;
             if (old) for (const k of ['icon', 'color', 'hotkey', 'showOnBar']) if (old[k] !== undefined) b[k] = old[k];
             b.parts = {};
@@ -694,14 +694,14 @@ module.exports = function BuildSwitcher(mod) {
         }
         save();
         changed();
-        msg(T('Билд «{name}» сохранён: экипировка {equip}, символов {crests}, страница талантов {page}, опций улучшения {polish}.', { name, equip: b.equip ? Object.keys(b.equip).length : '—', crests: b.crests ? b.crests.length : '—', page: b.epPreset !== undefined ? b.epPreset + 1 : '—', polish: b.polish ? Object.keys(b.polish).length : '—' }));
+        msg(T('Пресет «{name}» сохранён: экипировка {equip}, символов {crests}, страница талантов {page}, опций улучшения {polish}.', { name, equip: b.equip ? Object.keys(b.equip).length : '—', crests: b.crests ? b.crests.length : '—', page: b.epPreset !== undefined ? b.epPreset + 1 : '—', polish: b.polish ? Object.keys(b.polish).length : '—' }));
         if (missing.length)
             msg(T('Не сохранено (сервер ещё не прислал данные): {list}. Откройте соответствующие окна или перезайдите на персонажа и сохраните снова.', { list: missing.join(', ') }));
         reportUnknownPackets(name, b);
         return missing;
     }
 
-    // Подсказывает, каких пакетов не хватает для переключения на этот билд
+    // Подсказывает, каких пакетов не хватает для переключения на этот пресет
     function reportUnknownPackets(name, b) {
         const hints = [];
         if (b.epPreset !== undefined && !epPacketFor(b.epPreset))
@@ -723,8 +723,8 @@ module.exports = function BuildSwitcher(mod) {
         if (busy && Date.now() - busySince > 30000) { mod.warn(`busy flag was stuck for ${Date.now() - busySince} ms, reset`); busy = false; }
         if (busy) return deny(T('Подождите, переключение уже идёт.'));
         const b = getBuild(name);
-        if (!b) return deny(T('Билд «{name}» не найден. Сохраните: build save {name}', { name }));
-        if (b.unsaved) return deny(T('Общий билд «{name}» ещё не сохранён для этого персонажа: настройте всё в игре и нажмите «Перезаписать текущим» (или /8 build save {name}).', { name }));
+        if (!b) return deny(T('Пресет «{name}» не найден. Сохраните: build save {name}', { name }));
+        if (b.unsaved) return deny(T('Общий пресет «{name}» ещё не сохранён для этого персонажа: настройте всё в игре и нажмите «Перезаписать текущим» (или /8 build save {name}).', { name }));
         if (S().blockInCombat && mod.game.me.inCombat) return deny(T('В бою переключать нельзя.'));
         if (mod.game.me.alive === false) return deny(T('Персонаж мёртв.'));
         const win = openWindow();
@@ -739,7 +739,7 @@ module.exports = function BuildSwitcher(mod) {
         let warn = false;
         try {
             const active = PARTS.filter(p => partOn(b, p));
-            if (!active.length) report.push(T('в билде не выбрано, что переключать'));
+            if (!active.length) report.push(T('в пресете не выбрано, что переключать'));
 
             // 1. Таланты
             if (b.epPreset !== undefined && b.epPreset !== null && partOn(b, 'talents')) {
@@ -757,7 +757,7 @@ module.exports = function BuildSwitcher(mod) {
                 }
             }
 
-            // 2. Символы (можно отключить для билда: build glyphs <имя> off)
+            // 2. Символы (можно отключить для пресета: build glyphs <имя> off)
             if (b.crests && partOn(b, 'crests')) {
                 if (!st.crestsKnown) report.push(T('символы: состояние неизвестно (откройте окно умений)'));
                 else if (sameSet(enabledCrests(), b.crests)) report.push(T('символы: уже'));
@@ -867,7 +867,7 @@ module.exports = function BuildSwitcher(mod) {
 
             const c = charData(true);
             if (c) { c.active = name; save(); }
-            say(T('Билд «{name}»: {report}', { name, report: report.join(' | ') }));
+            say(T('Пресет «{name}»: {report}', { name, report: report.join(' | ') }));
             setReport(T('«{name}»: {report}', { name, report: report.join(' | ') }), warn ? 'warn' : 'ok');
         } catch (e) {
             mod.error(e);
@@ -889,6 +889,10 @@ module.exports = function BuildSwitcher(mod) {
     }
 
     const NAME_RE = /^[\wа-яё-]{1,24}$/i;
+    const transfer = require('./lib/transfer');
+    const fs = require('fs'), path = require('path');
+    const BACKUP_DIR = path.join(__dirname, 'backups');
+    const modVersion = () => { try { return require('./module.json').version; } catch (_) { return ''; } };
     const itemList = saved => (saved ? Object.entries(saved).map(([slot, it]) => ({
         slot: +slot, slotName: slotName(slot), name: it.name || T('предмет {id}', { id: it.id }),
         equipped: !!(equipKnown() && inventory.equipment.slots[slot] && String(inventory.equipment.slots[slot].dbid) === it.dbid)
@@ -958,9 +962,9 @@ module.exports = function BuildSwitcher(mod) {
                 }
             };
         },
-        // Видимые билды текущего персонажа: имя -> билд для чтения
+        // Видимые пресеты текущего персонажа: имя -> пресет для чтения
         builds() { return Object.fromEntries(entries().map(e => [e.name, resolve(e)])); },
-        // Все хранимые билды (для чистки иконок): общие поля всех персонажей и общих билдов
+        // Все хранимые пресеты (для чистки иконок): общие поля всех персонажей и общих пресетов
         allBuilds() {
             const out = [];
             for (const c of Object.values(S().characters || {})) for (const b of Object.values(c.builds || {})) out.push(b);
@@ -978,17 +982,17 @@ module.exports = function BuildSwitcher(mod) {
         renameBuild(from, to) {
             const e = entry(from);
             to = String(to || '').trim();
-            if (!e) return T('Билд не найден.');
+            if (!e) return T('Пресет не найден.');
             if (!NAME_RE.test(to)) return T('Имя: буквы, цифры, «-» и «_», до 24 символов.');
-            if (to !== from && nameTaken(to, e.scope)) return T('Билд «{name}» уже есть.', { name: to });
+            if (to !== from && nameTaken(to, e.scope)) return T('Пресет «{name}» уже есть.', { name: to });
             const holder = e.scope === 'shared' ? sharedData() : charData();
             holder.builds = Object.fromEntries(Object.entries(holder.builds).map(([k, v]) => [k === from ? to : k, v]));
-            // Активный билд у персонажей — по имени
+            // Активный пресет у персонажей — по имени
             for (const c of Object.values(S().characters || {})) if (c && c.active === from && (e.scope === 'shared' || c === charData())) c.active = to;
             save(); changed();
             return null;
         },
-        // Порядок — внутри своего вида (сначала билды персонажа, потом общие)
+        // Порядок — внутри своего вида (сначала пресеты персонажа, потом общие)
         moveBuild(name, dir) {
             const e = entry(name);
             if (!e) return;
@@ -1000,24 +1004,182 @@ module.exports = function BuildSwitcher(mod) {
             holder.builds = Object.fromEntries(keys.map(k => [k, holder.builds[k]]));
             save(); changed();
         },
-        // Сделать билд общим или только для этого персонажа. Возвращает текст ошибки или null.
+        // Копия пресета рядом с исходным: «ДД» -> «ДД-2». Горячая клавиша не копируется (она должна быть одна).
+        // Возвращает { name } или { error }.
+        copyBuild(name, to = null) {
+            const e = entry(name);
+            if (!e) return { error: T('Пресет не найден.') };
+            const clone = o => JSON.parse(JSON.stringify(o));
+            let newName;
+            if (to) {
+                newName = String(to).trim();
+                if (!NAME_RE.test(newName)) return { error: T('Имя: буквы, цифры, «-» и «_», до 24 символов.') };
+                if (nameTaken(newName, e.scope)) return { error: T('Пресет «{name}» уже есть.', { name: newName }) };
+            } else newName = transfer.uniqueName(name, n => nameTaken(n, e.scope));
+            if (!newName) return { error: T('Не удалось подобрать свободное имя.') };
+            const copy = clone(e.common);
+            delete copy.hotkey;
+            copy.savedAt = copy.savedAt || Date.now();
+            const holder = e.scope === 'shared' ? sharedData() : charData();
+            // Вставляем сразу после исходного
+            const list = Object.entries(holder.builds);
+            const i = list.findIndex(([k]) => k === name);
+            list.splice(i + 1, 0, [newName, copy]);
+            holder.builds = Object.fromEntries(list);
+            save(); changed();
+            return { name: newName };
+        },
+
+        // ---------------- выгрузка и загрузка (lib/transfer.js)
+        exportBackup() {
+            const clone = o => JSON.parse(JSON.stringify(o || {}));
+            return {
+                format: transfer.FORMAT, version: transfer.VERSION, kind: 'backup',
+                modVersion: modVersion(), exportedAt: new Date().toISOString(), character: charName() || null,
+                characters: Object.fromEntries(Object.entries(clone(S().characters)).map(([cn, c]) => [cn, { builds: c.builds || {}, active: c.active || null }])),
+                shared: { builds: clone(sharedData().builds) },
+                customIcons: clone(S().customIcons),
+                learned: clone(S().learned)
+            };
+        },
+        exportPreset(name) {
+            const e = entry(name);
+            if (!e) return null;
+            const b = resolve(e);
+            if (b.unsaved) return null;
+            const preset = { name, data: {} };
+            Object.assign(preset, transfer.cleanCommon(b, { keepHotkey: false }));
+            preset.data = transfer.cleanSnapshot(b);
+            const icons = {};
+            const ci = (S().customIcons || {})[b.icon];
+            if (ci) icons[b.icon] = ci;
+            return {
+                format: transfer.FORMAT, version: transfer.VERSION, kind: 'preset',
+                modVersion: modVersion(), exportedAt: new Date().toISOString(),
+                character: charName() || null, class: (mod.game.me && mod.game.me.class) || null,
+                preset, icons
+            };
+        },
+        // Запись файла выгрузки. Возвращает текст для отчёта.
+        writeExport(file, data) {
+            try {
+                fs.mkdirSync(path.dirname(file), { recursive: true });
+                fs.writeFileSync(file, JSON.stringify(data, null, 1));
+            } catch (e) { return T('Не удалось записать файл: {err}', { err: e.message }); }
+            const n = data.kind === 'backup'
+                ? Object.values(data.characters).reduce((a, c) => a + Object.keys(c.builds || {}).length, 0) + Object.keys(data.shared.builds).length
+                : 1;
+            return data.kind === 'backup' ? T('Резервная копия сохранена ({n} пресетов): {file}', { n, file }) : T('Пресет «{name}» выгружен: {file}', { name: data.preset.name, file });
+        },
+        importFile(file) {
+            let text;
+            try {
+                if (fs.statSync(file).size > 8 * 1024 * 1024) return { ok: false, text: T('Файл слишком большой.') };
+                text = fs.readFileSync(file, 'utf8');
+            } catch (e) { return { ok: false, text: T('Не удалось прочитать файл: {err}', { err: e.message }) }; }
+            const parsed = transfer.parse(text);
+            if (!parsed.ok) return { ok: false, text: T(parsed.error) };
+            const r = core.importData(parsed.data);
+            if (r.ok && r.icons) {
+                const added = gui.mergeIcons(r.icons);
+                if (added) r.text += ' ' + T('Своих иконок добавлено: {n}.', { n: added });
+            }
+            return r;
+        },
+
+        // Загрузка. Ничего не удаляет и не перезаписывает: пресеты с занятыми именами получают суффикс -2, -3…
+        // Возвращает { ok, text, icons } — icons (свои SVG из файла) проверяет и добавляет lib/gui.js.
+        importData(data) {
+            const chars = S().characters, shared = sharedData();
+            const takenChar = cn => n => !!shared.builds[n] || !!(chars[cn] && chars[cn].builds && chars[cn].builds[n]);
+            const takenShared = n => !!shared.builds[n] || Object.values(chars).some(c => c && c.builds && c.builds[n]);
+            const renamed = [];
+            let count = 0;
+            if (data.kind === 'backup') {
+                const srcChars = transfer.plain(data.characters) ? data.characters : {};
+                for (const [cnRaw, c] of Object.entries(srcChars)) {
+                    const cn = String(cnRaw).slice(0, 40);
+                    if (!cn || !transfer.plain(c) || !transfer.plain(c.builds)) continue;
+                    if (!chars[cn]) chars[cn] = { builds: {} };
+                    for (const [n, b] of Object.entries(c.builds)) {
+                        const name = transfer.uniqueName(n, takenChar(cn));
+                        if (!name) continue;
+                        if (name !== n) renamed.push(`${n} → ${name}`);
+                        const nb = transfer.cleanCharPreset(b);
+                        // Горячая клавиша уже занята пресетом этого персонажа или общим — не дублируем
+                        if (nb.hotkey && [...Object.values(chars[cn].builds), ...Object.values(shared.builds)].some(x => x && x.hotkey === nb.hotkey)) delete nb.hotkey;
+                        chars[cn].builds[name] = nb;
+                        count++;
+                    }
+                    if (!chars[cn].active && typeof c.active === 'string' && chars[cn].builds[c.active]) chars[cn].active = c.active;
+                }
+                const srcShared = transfer.plain(data.shared) && transfer.plain(data.shared.builds) ? data.shared.builds : {};
+                for (const [n, b] of Object.entries(srcShared)) {
+                    if (!transfer.plain(b)) continue;
+                    const name = transfer.uniqueName(n, takenShared);
+                    if (!name) continue;
+                    if (name !== n) renamed.push(`${n} → ${name}`);
+                    const common = transfer.cleanCommon(b);
+                    if (common.hotkey && [...Object.values(shared.builds), ...Object.values(chars).flatMap(c => Object.values((c && c.builds) || {}))].some(x => x && x.hotkey === common.hotkey)) delete common.hotkey;
+                    common.perChar = {};
+                    if (transfer.plain(b.perChar)) for (const [cn, snap] of Object.entries(b.perChar)) common.perChar[String(cn).slice(0, 40)] = transfer.cleanSnapshot(snap);
+                    shared.builds[name] = common;
+                    count++;
+                }
+                // Выученные пакеты: только недостающие
+                const L2 = transfer.cleanLearned(data.learned), cur = L();
+                let learnedAdded = 0;
+                for (const k of Object.keys(L2.epPages)) if (!cur.epPages[k]) { cur.epPages[k] = L2.epPages[k]; learnedAdded++; }
+                for (const k of Object.keys(L2.polish)) if (!cur.polish[k]) { cur.polish[k] = L2.polish[k]; learnedAdded++; }
+                for (const k of ['epTemplate', 'polishTemplate', 'polishListRequest']) if (!cur[k] && L2[k]) { cur[k] = L2[k]; learnedAdded++; }
+                save(); changed();
+                let text = T('Загружено пресетов: {n}.', { n: count });
+                if (learnedAdded) text += ' ' + T('Выученных пакетов добавлено: {n}.', { n: learnedAdded });
+                if (renamed.length) text += ' ' + T('Переименованы (имя было занято): {list}.', { list: renamed.join(', ') });
+                return { ok: true, text, icons: transfer.plain(data.customIcons) ? data.customIcons : {} };
+            }
+            // Один пресет — текущему персонажу, всегда «для персонажа»
+            const me = charName();
+            if (!me) return { ok: false, text: T('Персонаж не определён — зайдите в игру.') };
+            const p = transfer.plain(data.preset) ? data.preset : null;
+            if (!p) return { ok: false, text: T('Это не файл пресетов Build Switcher.') };
+            const b = Object.assign(transfer.cleanSnapshot(p.data), transfer.cleanCommon(p, { keepHotkey: false }));
+            const notes = [];
+            // Экипировка, костюмы и помощник привязаны к предметам конкретного персонажа
+            if (data.character !== me && (b.equip || b.costume || (b.servants && b.servants.length))) {
+                delete b.equip; delete b.costume; delete b.servants;
+                notes.push(T('экипировка, костюмы и помощник другого персонажа не перенесены — сохраните их через «Перезаписать текущим»'));
+            }
+            const myClass = mod.game.me && mod.game.me.class;
+            if (data.class && myClass && data.class !== myClass) notes.push(T('пресет сделан для другого класса ({cls}): символы и улучшения могут не подойти', { cls: String(data.class).slice(0, 30) }));
+            const name = transfer.uniqueName(p.name, n => nameTaken(n, 'char'));
+            if (!name) return { ok: false, text: T('Не удалось подобрать свободное имя.') };
+            if (!chars[me]) chars[me] = { builds: {} };
+            chars[me].builds[name] = b;
+            save(); changed();
+            let text = T('Пресет «{name}» загружен.', { name });
+            if (notes.length) text += ' ' + notes.join('; ') + '.';
+            return { ok: true, text, name, icons: transfer.plain(data.icons) ? data.icons : {} };
+        },
+
+        // Сделать пресет общим или только для этого персонажа. Возвращает текст ошибки или null.
         setScope(name, scope) {
             const e = entry(name);
-            if (!e) return T('Билд не найден.');
+            if (!e) return T('Пресет не найден.');
             if (e.scope === scope) return null;
             const pick = (src, keys) => { const o = {}; for (const k of keys) if (src[k] !== undefined) o[k] = src[k]; return o; };
             if (scope === 'shared') {
                 const other = Object.entries(S().characters || {}).find(([cn, c]) => cn !== charName() && c && c.builds && c.builds[name]);
-                if (other) return T('У персонажа {char} уже есть свой билд «{name}». Переименуйте один из них.', { char: other[0], name });
+                if (other) return T('У персонажа {char} уже есть свой пресет «{name}». Переименуйте один из них.', { char: other[0], name });
                 const common = pick(e.common, COMMON_KEYS);
                 common.perChar = { [charName()]: pick(e.common, SNAP_KEYS) };
                 sharedData().builds[name] = common;
                 delete charData().builds[name];
             } else {
-                // Общий -> у каждого персонажа, где он сохранён, становится своим билдом
+                // Общий -> у каждого персонажа, где он сохранён, становится своим пресетом
                 const per = e.common.perChar || {};
                 const clash = Object.keys(per).find(cn => S().characters[cn] && S().characters[cn].builds && S().characters[cn].builds[name]);
-                if (clash) return T('У персонажа {char} уже есть свой билд «{name}». Переименуйте один из них.', { char: clash, name });
+                if (clash) return T('У персонажа {char} уже есть свой пресет «{name}». Переименуйте один из них.', { char: clash, name });
                 const chars = Object.keys(per).length ? Object.keys(per) : [charName()];
                 for (const cn of chars) {
                     if (!S().characters[cn]) S().characters[cn] = { builds: {} };
@@ -1031,7 +1193,7 @@ module.exports = function BuildSwitcher(mod) {
         updateBuild(name, patch) {
             const e = entry(name);
             if (!e) return;
-            const b = e.common; // общие поля (для общего билда — у всех персонажей)
+            const b = e.common; // общие поля (для общего пресета — у всех персонажей)
             for (const k of ['icon', 'color', 'hotkey', 'showOnBar']) if (k in patch) b[k] = patch[k];
             if ('useCrests' in patch) patch.parts = Object.assign({}, patch.parts, { crests: !!patch.useCrests });
             if (patch.parts) {
@@ -1070,7 +1232,7 @@ module.exports = function BuildSwitcher(mod) {
 
     async function showBuild(name) {
         const b = getBuild(name);
-        if (!b) return msg(T('Билд «{name}» не найден.', { name }));
+        if (!b) return msg(T('Пресет «{name}» не найден.', { name }));
         const m = buildMatches(b);
         const mark = v => v === null ? '?' : T(v ? 'совпадает' : 'отличается');
         msg(T('«{name}»: страница талантов {page} [{mark}]', { name, page: b.epPreset !== undefined ? b.epPreset + 1 : '—', mark: mark(m.ep) }));
@@ -1094,7 +1256,7 @@ module.exports = function BuildSwitcher(mod) {
             const m = buildMatches(b);
             return Object.values(m).every(v => v !== false) && Object.values(m).some(v => v === true);
         });
-        msg(T('Билды: {list}', { list: builds.length ? builds.join(', ') : T('нет') }) + (matching.length ? T(' | сейчас надет: {list}', { list: matching.join(', ') }) : ''));
+        msg(T('Пресеты: {list}', { list: builds.length ? builds.join(', ') : T('нет') }) + (matching.length ? T(' | сейчас надет: {list}', { list: matching.join(', ') }) : ''));
         msg(T('Выучено пакетов: страниц талантов {ep}, опций улучшения {polish}, запрос списка: {list}', { ep: Object.keys(L().epPages).length + (L().epTemplate ? T(' (+шаблон)') : ''), polish: Object.keys(L().polish).length + (L().polishTemplate ? T(' (+шаблон)') : ''), list: T(L().polishListRequest ? 'да' : 'нет') }));
     }
 
@@ -1118,7 +1280,7 @@ module.exports = function BuildSwitcher(mod) {
     function help() {
         msg(T('build save <имя> — сохранить текущие экипировку, символы, таланты и улучшения'));
         msg(T('build <имя> — переключиться (также: {list})', { list: S().shortcuts.join(', ') }));
-        msg(T('build list | show <имя> | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off'));
+        msg(T('build list | show <имя> | copy <имя> [новое] | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | backup | export <имя> | import <файл> | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off'));
     }
 
     // ------------------------------------------------------------------ команды
@@ -1130,13 +1292,13 @@ module.exports = function BuildSwitcher(mod) {
             case 'load': case 'use': applyBuild(args[0]); break;
             case 'list': {
                 const names = entries().map(e => e.name + (e.scope === 'shared' ? '*' : ''));
-                msg(T('Билды {char}: {list}', { char: charName() || '', list: names.length ? names.join(', ') : T('нет') }));
+                msg(T('Пресеты {char}: {list}', { char: charName() || '', list: names.length ? names.join(', ') : T('нет') }));
                 break;
             }
             case 'show': showBuild(args[0]); break;
             case 'del': case 'delete': {
-                if (core.deleteBuild(args[0])) msg(T('Билд «{name}» удалён.', { name: args[0] }));
-                else msg(T('Нет такого билда.'));
+                if (core.deleteBuild(args[0])) msg(T('Пресет «{name}» удалён.', { name: args[0] }));
+                else msg(T('Нет такого пресета.'));
                 break;
             }
             case 'status': status(); break;
@@ -1163,12 +1325,37 @@ module.exports = function BuildSwitcher(mod) {
             }
             case 'glyphs': {
                 const b = getBuild(args[0]);
-                if (!b) { msg(T('Нет такого билда.')); break; }
+                if (!b) { msg(T('Нет такого пресета.')); break; }
                 core.updateBuild(args[0], { parts: { crests: (args[1] || '').toLowerCase() !== 'off' } });
                 msg(T(partOn(b, 'crests') ? 'Символы для «{name}» переключаются.' : 'Символы для «{name}» не трогаются.', { name: args[0] }));
                 break;
             }
             case 'debug': toggleDebug(); break;
+            // Копия пресета: build copy <имя> [новое имя]
+            case 'copy': {
+                if (!args[0]) { msg(T('Пример: build copy dd dd-boss')); break; }
+                const r = core.copyBuild(args[0], args[1] || null);
+                msg(r.error || T('Создана копия «{name}». Поменяйте в ней что нужно.', { name: r.name }));
+                if (!r.error) gui.registerHotkeys();
+                break;
+            }
+            // Резервная копия и выгрузка пресета в папку backups мода
+            case 'backup': msg(core.writeExport(path.join(BACKUP_DIR, transfer.fileName('backup')), core.exportBackup())); break;
+            case 'export': {
+                const data = args[0] && core.exportPreset(args[0]);
+                if (!data) { msg(T('Пример: build export tank (пресет должен быть сохранён для этого персонажа)')); break; }
+                msg(core.writeExport(path.join(BACKUP_DIR, transfer.fileName('preset', args[0])), data));
+                break;
+            }
+            // Загрузка: build import <файл> — имя файла в папке backups или полный путь
+            case 'import': {
+                const f = args.join(' ').trim().replace(/^"|"$/g, '');
+                if (!f) { msg(T('Пример: build import presets-backup_2026-11-29_12-00.json (файл из папки {dir} или полный путь)', { dir: BACKUP_DIR })); break; }
+                const r = core.importFile(path.isAbsolute(f) ? f : path.join(BACKUP_DIR, f));
+                msg(r.text);
+                if (r.ok) gui.registerHotkeys();
+                break;
+            }
             // Отладка панели кнопок: журнал bar-debug.log, строка состояния на панели
             case 'bardebug': {
                 const v = (args[0] || '').toLowerCase();
@@ -1190,7 +1377,7 @@ module.exports = function BuildSwitcher(mod) {
         }
     };
 
-    command.add(['build', 'билд'], handler);
+    command.add(['build', 'preset', 'билд', 'пресет'], handler);
     for (const shortcut of S().shortcuts || []) {
         try { command.add(shortcut, () => applyBuild(shortcut)); }
         catch (e) { mod.warn(T('Команда {cmd} уже занята другим модом — используйте "build {cmd}".', { cmd: shortcut })); }

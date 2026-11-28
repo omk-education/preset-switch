@@ -2,18 +2,20 @@
 
 [Русский](README.md) | **English**
 
-A build manager for [TERA Toolbox](https://github.com/tera-private-toolbox/tera-toolbox) (patch 100.02, Asura). A build is a snapshot of everything that defines your character's role: gear, costumes, servant, card preset, talent page, glyphs and skill advancement options. One click, a hotkey or a chat command switches all of it at once.
+A preset manager for [TERA Toolbox](https://github.com/tera-private-toolbox/tera-toolbox) (patch 100.02, Asura). A preset is a snapshot of everything that defines your character's role: gear, costumes, servant, card preset, talent page, glyphs and skill advancement options. One click, a hotkey or a chat command switches all of it at once.
 
-The mod started as a "tank ⇄ DPS" switcher, but you can have as many builds as you like: PvP, farming, fishing, a setup for a specific boss.
+The mod started as a "tank ⇄ DPS" switcher, but you can have as many presets as you like: PvP, farming, fishing, a setup for a specific boss.
 
 ## Features
 
-- **Seven build parts**, each can be turned off: gear, costumes, servant, card preset, talents, glyphs, skill advancement.
-- **Button bar over the game**: just the build icons; it does not steal focus from the game, hides on the character selection screen and, optionally, while the game is inactive.
-- **Hotkeys** per build, working even when the windows are minimized.
-- **Character or shared builds**: a shared build appears on every character, while each character keeps its own content.
+- **Seven preset parts**, each can be turned off: gear, costumes, servant, card preset, talents, glyphs, skill advancement.
+- **Button bar over the game**: just the preset icons; it does not steal focus from the game, hides on the character selection screen and, optionally, while the game is inactive.
+- **Hotkeys** per preset, working even when the windows are minimized.
+- **Character or shared presets**: a shared preset appears on every character, while each character keeps its own content.
 - **Servant summon** from the active build on login.
-- **Manager window** with build cards: what matches the current state, what differs, what is turned off.
+- **Preset copying** to make a variant quickly ("dd" → "dd-boss").
+- **Backup and transfer**: all presets in one file for another computer, sharing single presets.
+- **Manager window** with preset cards: what matches the current state, what differs, what is turned off.
 - **Customizable look**: size, colors, background, border, glow, shadow, custom SVG icons, five themes, Russian and English interface.
 - **Reliability**: the mod watches the bar window and recreates it if it freezes; there is a debug log.
 - **Auto-update** through the standard Toolbox mechanism.
@@ -32,20 +34,20 @@ The mod windows work only in **TeraToolbox.exe** (with the GUI). The console ver
 
 ## Updating
 
-On every start Toolbox compares the mod files with `manifest.json` in this repository and downloads what changed. Auto-update is toggled next to the mod on the "Installed mods" tab. Builds and settings live in `config.json`, which updates never touch. The current version is shown at the bottom of the manager window's side menu.
+On every start Toolbox compares the mod files with `manifest.json` in this repository and downloads what changed. Auto-update is toggled next to the mod on the "Installed mods" tab. Presets and settings live in `config.json`, which updates never touch. The current version is shown at the bottom of the manager window's side menu.
 
 ## Quick start
 
 1. Log in to a character. The button bar appears; ⚙ on the bar or `/8 build gui` opens the manager window.
-2. Set up your first build in game: put on gear and costumes, summon a servant, pick a card preset, talent page, glyphs and skill advancement options.
+2. Set up your first preset in game: put on gear and costumes, summon a servant, pick a card preset, talent page, glyphs and skill advancement options.
    **Click the talent page and skill advancement options now**, even if they are already selected: the mod learns the packets the client sends (see "How it works").
 3. In the manager window type a name (for example, `tank`) and press **"+ Save current"**. Or in chat: `/8 build save tank`.
-4. Set up and save the second build the same way (for example, `dd`).
-5. Click the build button on the bar or in the manager window, or type `/8 dd`.
+4. Set up and save the second preset the same way (for example, `dd`).
+5. Click the preset button on the bar or in the manager window, or type `/8 dd`.
 
-If a build card says "Needs learning: …", switch that thing manually in game once.
+If a preset card says "Needs learning: …", switch that thing manually in game once.
 
-## What a build contains
+## What a preset contains
 
 | Part | What is saved | How it is switched |
 |---|---|---|
@@ -57,32 +59,48 @@ If a build card says "Needs learning: …", switch that thing manually in game o
 | Glyphs | the list of enabled glyphs | `C_CREST_APPLY_LIST`; whatever the server did not apply is fixed one by one |
 | Skill advancement | skill advancement options | `C_RQ_SKILL_POLISHING_CHANGE_OPTION` (learned packet) |
 
-The mod changes only what differs from the current state, and never touches a part that is turned off. Turn a part off in the build editor ("What to switch"), by clicking its chip on the build card, or with `/8 build part tank equip off`.
+The mod changes only what differs from the current state, and never touches a part that is turned off. Turn a part off in the preset editor ("What to switch"), by clicking its chip on the preset card, or with `/8 build part tank equip off`.
 
 ## Manager window
 
-The menu on the left holds **"Builds"** and the settings sections. In a narrow window only its icons remain.
+The menu on the left holds **"Presets"** and the settings sections. In a narrow window only its icons remain.
 
-**Builds.**
-- At the top: which build is active and what is in game right now, plus warnings: combat, an open interaction window, a hotkey taken by another program.
-- Below: the name field and "+ Save current" to create a build from the current state.
-- A build card: the big icon activates the build; chips show the parts (✓ matches the game, ✗ differs, struck out — not switched), clicking a chip turns the part on or off; the name or ✎ opens the editor.
+**Presets.**
+- At the top: which preset is active and what is in game right now, plus warnings: combat, an open interaction window, a hotkey taken by another program.
+- Below: the name field and "+ Save current" to create a preset from the current state.
+- A preset card: the big icon activates the preset; chips show the parts (✓ matches the game, ✗ differs, struck out — not switched), clicking a chip turns the part on or off; the name or ✎ opens the editor.
 
-**Build editor.** Sections in order of importance:
-- **What to switch**: the build parts and "Overwrite with current" (store what is in game now; part selection, icon and hotkey are kept).
-- **Button**: whether the build is shown on the bar, and its hotkey.
+**Preset editor.** Sections in order of importance:
+- **What to switch**: the preset parts and "Overwrite with current" (store what is in game now; part selection, icon and hotkey are kept).
+- **Button**: whether the preset is shown on the bar, and its hotkey.
 - **Icon**: over 40 built-in icons in four groups plus your own SVGs; color.
 - **Who uses it**: this character or shared.
-- At the bottom, always visible: ↑ ↓ (order in the list and on the bar), "Delete" and "Done".
+- At the bottom, always visible: ↑ ↓ (order in the list and on the bar), "Copy", "To file", "Delete" and "Done".
 
-**Character or shared build.**
-- **This character** (default): the build and its button exist only on this character.
-- **Shared**: the button is shown on every character. Name, icon, color, hotkey, bar visibility and part selection are common, while each character saves its own content. Until the build is saved for a character, its bar button is dimmed and the card offers "Save for this character".
-- A shared build can be switched back to "This character": it becomes a separate build on every character that had it saved. Nothing is lost.
+**Character or shared preset.**
+- **This character** (default): the preset and its button exist only on this character.
+- **Shared**: the button is shown on every character. Name, icon, color, hotkey, bar visibility and part selection are common, while each character saves its own content. Until the preset is saved for a character, its bar button is dimmed and the card offers "Save for this character".
+- A shared preset can be switched back to "This character": it becomes a separate build on every character that had it saved. Nothing is lost.
+
+## Copying, backup and transfer
+
+**Copy** (preset editor or `/8 build copy dd dd-boss`) creates a copy next to the original preset: all content, icon, color and part selection, but not the hotkey. Without a new name the copy is called `dd-2`. The editor opens on the copy right away: change what you need, for example equip another weapon and press "Overwrite with current".
+
+**Backup** ("Data" → "Save a backup" or `/8 build backup`) is one file with all presets of all characters, shared presets, custom icons and learned packets. To move your presets to another computer, save a backup and load it there.
+
+**Share a preset**: preset editor → "To file" (or `/8 build export tank`). The file contains the current character's preset and its custom icon, but not the hotkey.
+
+**Load** ("From file…" on the "Presets" page, "Data" → "Load…" or `/8 build import file_name`):
+- Existing presets are never changed or deleted. If a name is taken, the loaded preset gets a `-2`, `-3`… suffix.
+- A backup is spread over the characters as it was. Only missing learned packets are added; a hotkey already used by another preset is not imported.
+- A single preset goes to the current character. If the file was made on another character, gear, costumes and servant are not imported (they are tied to the owner's items): save yours with "Overwrite with current". If the preset was made for another class, the mod warns that glyphs and advancements may not fit.
+- The file is validated: unknown and invalid fields are dropped, unsafe SVG icons are not loaded.
+
+The manager window saves and opens files through the usual file dialog ("Documents" by default). Chat commands write and read files in the mod's `backups` folder; `import` also accepts a full path.
 
 ## Button bar
 
-- Clicking a button activates the build. The active build has a highlighted border and glow.
+- Clicking a button activates the preset. The active preset has a highlighted border and glow.
 - Hovering shows 🔒 (lock), ⚙ (manager window) and × (hide the bar; bring it back with ▭▭▭ in the manager window or `/8 build bar`).
 - Dragging: hold the mouse button on the bar and move. A locked bar does not move.
 - The bar is shown only on a character. With "Hide when the game is inactive" it disappears while you are in another window.
@@ -93,29 +111,33 @@ The menu on the left holds **"Builds"** and the settings sections. In a narrow w
 | Section | What you can set |
 |---|---|
 | Button bar | show on login, always on top, keep the game focused, hide when the game is inactive, lock, transparent bar, opacity and idle opacity |
-| Button look | size, icon padding, glow, icon shadow, corner radius, labels, row or column; icon color, background, border and its width; icon, background and border colors of the active build. A live bar preview is on the page |
+| Button look | size, icon padding, glow, icon shadow, corner radius, labels, row or column; icon color, background, border and its width; icon, background and border colors of the active preset. A live bar preview is on the page |
 | Interface | open on login, always on top, scale, theme (TERA, Graphite, Crimson, Emerald, Light), language |
 | Switching | block in combat, behavior with an open interaction window, delay between packets, servant summon on login, hotkeys |
 | Notifications | how long to show the result, copy it to chat, confirm delete and overwrite |
-| Data | forget learned packets, reset window positions, bar debugging, glyph set help |
+| Data | backup and loading from a file, forget learned packets, reset window positions, bar debugging, glyph set help |
 
 ## Hotkeys and custom icons
 
-**Hotkeys** are set in the build editor. They work globally, even when the windows are minimized or closed (while Toolbox is running), and are taken from every program including the game, so pick a free combination: `Ctrl+Alt+1`, `F9`. Single letters without Ctrl, Alt or Shift are not allowed.
+**Hotkeys** are set in the preset editor. They work globally, even when the windows are minimized or closed (while Toolbox is running), and are taken from every program including the game, so pick a free combination: `Ctrl+Alt+1`, `F9`. Single letters without Ctrl, Alt or Shift are not allowed.
 
-**Custom icons (SVG)**: build editor → "Icon" → "Custom" tab → "+" or drop .svg files onto the editor. Up to 150 KB per file and 60 icons, stored in `config.json`. Single-color icons take the build color, multi-color ones keep their colors. Anything that could run code or load something is stripped from the file. Lots of free game icons are on [game-icons.net](https://game-icons.net) (CC BY 3.0).
+**Custom icons (SVG)**: preset editor → "Icon" → "Custom" tab → "+" or drop .svg files onto the editor. Up to 150 KB per file and 60 icons, stored in `config.json`. Single-color icons take the preset color, multi-color ones keep their colors. Anything that could run code or load something is stripped from the file. Lots of free game icons are on [game-icons.net](https://game-icons.net) (CC BY 3.0).
 
 ## Chat commands
 
 | Command | Action |
 |---|---|
-| `/8 <name>` | activate a build (short commands from `shortcuts`, `tank` and `dd` by default) |
-| `/8 build <name>` | activate any build |
-| `/8 build save <name>` | save the current state as a build (for a shared build: this character's content) |
-| `/8 build list` | list builds (shared ones are marked `*`) |
-| `/8 build show <name>` | build contents and what matches the current state |
-| `/8 build del <name>` | delete a build |
+| `/8 <name>` | activate a preset (short commands from `shortcuts`, `tank` and `dd` by default) |
+| `/8 build <name>` | activate any preset (`preset`, `билд` or `пресет` work instead of `build`) |
+| `/8 build save <name>` | save the current state as a preset (for a shared preset: this character's content) |
+| `/8 build list` | list presets (shared ones are marked `*`) |
+| `/8 build show <name>` | preset contents and what matches the current state |
+| `/8 build copy <name> [new name]` | copy a preset |
+| `/8 build del <name>` | delete a preset |
 | `/8 build part <name> <part> on/off` | turn a part on or off: `equip`, `costume`, `servant`, `cards`, `talents`, `crests`, `polish` |
+| `/8 build backup` | back up all presets to the mod's `backups` folder |
+| `/8 build export <name>` | export a preset to the `backups` folder |
+| `/8 build import <file>` | load a file from the `backups` folder or by full path |
 | `/8 build status` | current state and learned packets |
 | `/8 build gui` | manager window |
 | `/8 build bar` | show or hide the button bar |
@@ -136,7 +158,7 @@ The menu on the left holds **"Builds"** and the settings sections. In a narrow w
 
 **Open interaction windows** (NPC, bank, trade, crafting). The server does not change the whole glyph set at once while one is open. What to do is set in "Switching" → "If an interaction window is open": one by one (default, slower), leave glyphs alone, or cancel the switch.
 
-**Servant.** Summon the servant before saving the build. On login the mod summons the servant of the last active build unless another mod (for example, auto-pet) already did. To keep the mods from fighting, leave login summon on in only one of them.
+**Servant.** Summon the servant before saving the preset. On login the mod summons the servant of the last active preset unless another mod (for example, auto-pet) already did. To keep the mods from fighting, leave login summon on in only one of them.
 
 **Changing channels.** On the server this is a new connection: Toolbox starts the mod again, and the new copy takes over the windows and hotkeys of the old one.
 
@@ -147,7 +169,7 @@ The menu on the left holds **"Builds"** and the settings sections. In a narrow w
 **The button bar does not react.** Turn on its log: `/8 build bardebug` or "Data" → "Bar debug log". Events go to `bar-debug.log` in the mod folder, and the bar shows a line with a clock and click counters:
 - the clock stops: the bar page itself is frozen;
 - the clock ticks but clicks are not counted: the mouse does not reach the bar;
-- clicks are counted but the build does not switch: the link to the mod is broken.
+- clicks are counted but the preset does not switch: the link to the mod is broken.
 
 When it happens, type `/8 build bartest` and send `bar-debug.log`. `/8 build barreset` recreates the bar. Turn the log off with `/8 build bardebug off`.
 
@@ -157,4 +179,4 @@ A known Windows quirk: after the bar has been hidden and shown again, a non-focu
 
 - `manifest.json` holds the SHA-256 of every mod file. GitHub Actions rebuilds it on every push to `main`; manually: `node tools/manifest.js` (`--check` to verify). Bump `version` in `module.json` with every change.
 - Translations live in `ui/i18n.js`: the key is the Russian string, a new language is added to `LANGUAGES` and `DICT`. `node tools/i18n-check.js` checks that every string is translated.
-- `config.json`: the only thing worth editing by hand is `shortcuts` (short chat commands). Character builds are stored in `characters`, shared builds in `shared` (per-character content in `perChar`).
+- `config.json`: the only thing worth editing by hand is `shortcuts` (short chat commands). Character presets are stored in `characters`, shared presets in `shared` (per-character content in `perChar`).
