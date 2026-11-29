@@ -1,6 +1,8 @@
-name: manifest
+name: checks
 
-# Пересобирает manifest.json (хэши файлов для автообновления TERA Toolbox) при каждом пуше в main.
+# Проверки (синтаксис, переводы, тесты) и пересборка manifest.json (хэши файлов для автообновления
+# TERA Toolbox) при каждом пуше в main. Если проверки не прошли, manifest не обновляется и Toolbox
+# не раздаёт пользователям сломанную версию.
 on:
   push:
     branches: [main]
@@ -19,10 +21,16 @@ jobs:
           node-version: 20
       - name: Проверка синтаксиса
         run: |
-          for f in index.js settings_migrator.js lib/*.js ui/*.js tools/*.js; do node --check "$f"; done
+          for f in index.js settings_migrator.js lib/*.js ui/*.js tools/*.js tests/*.js; do node --check "$f"; done
           node -e "JSON.parse(require('fs').readFileSync('module.json','utf8'))"
       - name: Проверка переводов
         run: node tools/i18n-check.js
+      - name: Тесты (настоящий dispatch и tera-data из TERA Toolbox)
+        run: |
+          git clone --depth 1 https://github.com/tera-private-toolbox/tera-toolbox "$RUNNER_TEMP/tera-toolbox"
+          TOOLBOX_DIR="$RUNNER_TEMP/tera-toolbox" node tests/harness.js > "$RUNNER_TEMP/tests.log" 2>&1 || { grep -E "^FAIL|Error|    at " "$RUNNER_TEMP/tests.log"; exit 1; }
+          echo "ok: $(grep -c '^ok' "$RUNNER_TEMP/tests.log")"
+          grep -E "^FAIL" "$RUNNER_TEMP/tests.log" && exit 1 || true
       - name: Проверка manifest.json (PR)
         if: github.event_name == 'pull_request'
         run: node tools/manifest.js --check

@@ -1,0 +1,16 @@
+name: Предложение / Feature request
+description: Идея новой функции или улучшения / An idea for a new feature or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Что хочется / What you would like
+      description: Опишите задачу, а не только решение — зачем это нужно в игре / Describe the problem, not only the solution: why you need it in game
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Дополнительно / Additional context
+      description: Скриншоты, примеры, похожие моды / Screenshots, examples, similar mods

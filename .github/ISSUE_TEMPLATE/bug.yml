@@ -1,0 +1,55 @@
+name: Ошибка / Bug
+description: Что-то не переключается, не работает или работает не так / Something does not switch or work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо! Чем подробнее, тем быстрее получится исправить. / Thanks! The more details, the faster the fix.
+  - type: input
+    id: version
+    attributes:
+      label: Версия мода / Mod version
+      description: Внизу бокового меню окна управления / At the bottom of the manager window's side menu
+      placeholder: "5.0.1"
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Сервер и класс / Server and class
+      placeholder: "Asura, крушитель / brawler"
+  - type: textarea
+    id: what
+    attributes:
+      label: Что случилось / What happened
+      description: Что вы делали, чего ожидали и что произошло / What you did, what you expected and what happened
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Что затронуто / Affected area
+      multiple: true
+      options:
+        - Экипировка или костюмы / Gear or costumes
+        - Помощник / Servant
+        - Набор карт / Card preset
+        - Таланты / Talents
+        - Символы / Glyphs
+        - Улучшения умений / Skill advancement
+        - Панель кнопок / Button bar
+        - Окно управления / Manager window
+        - Горячие клавиши / Hotkeys
+        - Резервная копия, загрузка / Backup, import
+        - Другое / Other
+  - type: textarea
+    id: log
+    attributes:
+      label: Лог / Log
+      description: |
+        Строки из окна Toolbox. Если не переключается часть пресета — включите `/8 preset debug`, переключите это вручную в игре и вставьте лог.
+        Если не реагирует панель кнопок — `/8 preset bardebug`, затем `/8 preset bartest` и приложите `bar-debug.log` из папки мода.
+        Lines from the Toolbox window. If a preset part does not switch, run `/8 preset debug`, switch it manually in game and paste the log.
+        If the button bar does not react, run `/8 preset bardebug`, then `/8 preset bartest` and attach `bar-debug.log` from the mod folder.
+      render: text

@@ -14,7 +14,7 @@ const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 // Не публикуем: служебные файлы репозитория и локальные настройки пользователя
-const EXCLUDE = new Set(['.git', '.github', '.gitignore', '.gitattributes', 'tools', 'manifest.json', 'config.json', 'node_modules']);
+const EXCLUDE = new Set(['.git', '.github', '.gitignore', '.gitattributes', 'tools', 'tests', 'docs', 'backups', 'bar-debug.log', 'bar-debug.log.old', 'manifest.json', 'config.json', 'node_modules']);
 
 function walk(dir, rel = '') {
     let out = [];

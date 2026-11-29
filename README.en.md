@@ -2,6 +2,10 @@
 
 [Русский](README.md) | **English**
 
+[![checks](https://github.com/omk-education/preset-switch/actions/workflows/manifest.yml/badge.svg)](https://github.com/omk-education/preset-switch/actions/workflows/manifest.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+![Button bar over the game](docs/screenshots/bar-in-game.png)
+
 A preset manager for [TERA Toolbox](https://github.com/tera-private-toolbox/tera-toolbox) (patch 100.02, Asura). A preset is a snapshot of everything that defines your character's role: gear, costumes, servant, card preset, talent page, glyphs and skill advancement options. One click, a hotkey or a chat command switches all of it at once.
 
 The mod started as a "tank ⇄ DPS" switcher, but you can have as many presets as you like: PvP, farming, fishing, a setup for a specific boss.
@@ -19,6 +23,12 @@ The mod started as a "tank ⇄ DPS" switcher, but you can have as many presets a
 - **Customizable look**: size, colors, background, border, glow, shadow, custom SVG icons, five themes, Russian and English interface.
 - **Reliability**: the mod watches the bar window and recreates it if it freezes; there is a debug log.
 - **Auto-update** through the standard Toolbox mechanism.
+
+## Screenshots
+
+| Presets | Preset editor | Button look |
+|---|---|---|
+| ![Presets](docs/screenshots/manager-presets-en.png) | ![Preset editor](docs/screenshots/preset-editor-en.png) | ![Button look](docs/screenshots/button-look-en.png) |
 
 ## Installation
 
@@ -175,8 +185,18 @@ When it happens, type `/8 preset bartest` and send `bar-debug.log`. `/8 preset b
 
 A known Windows quirk: after the bar has been hidden and shown again, a non-focusable window may stop receiving mouse-button presses (only the release arrives). That is why bar buttons act on mouse release. Such clicks appear in the log as `orphan pointerup`.
 
+## Use at your own risk
+
+Like other TERA Toolbox mods, this mod sends game packets to the server on behalf of the client: the same ones the client sends when you switch gear, glyphs, talents and the rest yourself. It is not reviewed or endorsed by the game developers or the server staff. Use it at your own risk and within your server's rules.
+
 ## For developers
 
 - `manifest.json` holds the SHA-256 of every mod file. GitHub Actions rebuilds it on every push to `main`; manually: `node tools/manifest.js` (`--check` to verify). Bump `version` in `module.json` with every change.
 - Translations live in `ui/i18n.js`: the key is the Russian string, a new language is added to `LANGUAGES` and `DICT`. `node tools/i18n-check.js` checks that every string is translated.
+- Tests: `tests/harness.js` runs the mod with the real dispatch and tera-data from TERA Toolbox, a fake server and fake windows. It needs a Toolbox checkout next to the repository (`git clone --depth 1 https://github.com/tera-private-toolbox/tera-toolbox ../tera-toolbox`) or a path in `TOOLBOX_DIR`; run `node tests/harness.js`. GitHub Actions runs the tests on every push and does not update `manifest.json` if they fail.
+- Before a release: the [in-game checklist](docs/release-checklist.md) (Russian). Change history: [CHANGELOG.md](CHANGELOG.md).
 - `config.json`: the only thing worth editing by hand is `shortcuts` (short chat commands). Character presets are stored in `characters`, shared presets in `shared` (per-character content in `perChar`).
+
+## License
+
+[MIT](LICENSE). Bugs and ideas go to [Issues](https://github.com/omk-education/preset-switch/issues).

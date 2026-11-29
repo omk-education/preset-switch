@@ -91,32 +91,34 @@ const DefaultSettings = {
 
 const clone = o => JSON.parse(JSON.stringify(o));
 
+/*
+ * Toolbox вызывает миграцию, когда номер настроек в config.json не совпадает с settingsVersion в module.json.
+ * Правило одно: сохранённые значения кладутся поверх значений по умолчанию. Известные ключи переносятся,
+ * неизвестные (от старых версий) отбрасываются, недостающие получают значения по умолчанию.
+ * Пресеты, свои иконки и выученные пакеты переносятся целиком.
+ */
+const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+function overlay(defaults, saved) {
+    const out = clone(defaults);
+    if (!plain(saved)) return out;
+    for (const key of Object.keys(defaults)) {
+        if (!(key in saved)) continue;
+        const d = defaults[key], v = saved[key];
+        if (plain(d) && Object.keys(d).length && !['characters', 'customIcons'].includes(key)) out[key] = overlay(d, v);
+        else if (d === null || typeof v === typeof d || (Array.isArray(d) && Array.isArray(v))) out[key] = clone(v);
+    }
+    return out;
+}
+
 module.exports = function MigrateSettings(from_ver, to_ver, settings) {
     if (from_ver === undefined || from_ver === null)
-        return Object.assign(clone(DefaultSettings), settings || {});
-
+        return overlay(DefaultSettings, settings || {});
     if (from_ver === to_ver)
         return settings;
-
-    // Переносим существующие ключи поверх значений по умолчанию
-    const result = clone(DefaultSettings);
-    for (const key of Object.keys(settings || {}))
-        result[key] = settings[key];
-    result.learned = Object.assign(clone(DefaultSettings.learned), (settings && settings.learned) || {});
-    result.gui = Object.assign(clone(DefaultSettings.gui), (settings && settings.gui) || {});
-    delete result.panel; // кнопки VIP-панели убраны в 2.0
-    // 4.0: одно окно с компактным режимом разделено на панель кнопок и окно управления
-    const oldGui = (settings && settings.gui) || {};
-    if (oldGui.autoOpen !== undefined && oldGui.barOnLogin === undefined) result.gui.barOnLogin = !!oldGui.autoOpen;
-    if (oldGui.alwaysOnTop !== undefined && oldGui.barOnTop === undefined) result.gui.barOnTop = !!oldGui.alwaysOnTop;
-    for (const k of ['compactSize', 'compact', 'autoHideBar', 'autoOpen', 'alwaysOnTop']) delete result.gui[k];
-    // 4.1: роль в подборе подземелий убрана (сервер её не принимает)
-    for (const c of Object.values(result.characters || {})) for (const b of Object.values((c && c.builds) || {})) delete b.role;
-    // 4.6: окно управления с боковым меню — шире прежнего
-    if (from_ver < 14 && Array.isArray(result.gui.size) && result.gui.size[0] < 600) result.gui.size = [600, Math.max(560, result.gui.size[1] | 0)];
-    // 4.8: отладка панели выключается (включалась для поиска зависания кнопок)
-    if (from_ver < 15) result.gui.barDebug = false;
-    // 4.5: общие пресеты
-    if (!result.shared || typeof result.shared !== 'object' || !result.shared.builds) result.shared = { builds: {} };
+    const result = overlay(DefaultSettings, settings);
+    // Пресеты и иконки — как есть (их проверяют мод и окно при использовании)
+    if (plain(settings && settings.characters)) result.characters = clone(settings.characters);
+    if (plain(settings && settings.customIcons)) result.customIcons = clone(settings.customIcons);
+    if (plain(settings && settings.shared) && plain(settings.shared.builds)) result.shared = { builds: clone(settings.shared.builds) };
     return result;
 };
