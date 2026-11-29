@@ -53,10 +53,10 @@ const DefaultSettings = {
         activeIconColor: '',  // включённый пресет: цвет иконки ('' — как у обычной)
         activeBgColor: '',    // включённый пресет: цвет фона ('' — как у обычной)
         activeBorderColor: '', // включённый пресет: рамка и свечение ('' — золотой цвет темы)
-        activeButtonBg: 'same',     // включённый пресет: фон 'same' (как у обычной) | 'on' | 'off'
-        activeBgOpacity: -1,        // включённый пресет: непрозрачность фона, % (-1 — как у обычной)
-        activeButtonBorder: 'same', // включённый пресет: рамка 'same' | 'on' | 'off'
-        activeBorderWidth: 0,       // включённый пресет: толщина рамки, px (0 — как у обычной)
+        activeButtonBg: true,       // включённый пресет: фон (настраивается отдельно от обычной кнопки)
+        activeBgOpacity: 100,       // включённый пресет: непрозрачность фона, %
+        activeButtonBorder: true,   // включённый пресет: рамка
+        activeBorderWidth: 1,       // включённый пресет: толщина рамки, px
         transparentBg: false, // прозрачная панель: над игрой видны только кнопки
         barPosition: null,    // [x, y] — запоминается автоматически
         // окно управления
@@ -111,11 +111,26 @@ function overlay(defaults, saved) {
     return out;
 }
 
+// Версия 2: вид включённого пресета стал независимым от обычной кнопки. Прежние значения «как у обычной»
+// ('same', -1, 0, пустой цвет) заменяются тем, что было у обычной кнопки, — внешний вид не меняется.
+function toV2(g) {
+    if (!plain(g)) return;
+    const bg = g.buttonBg !== false, bd = bg && g.buttonBorder !== false;
+    const tri = (v, same) => (v === 'on' ? true : v === 'off' ? false : typeof v === 'boolean' ? v : same);
+    g.activeButtonBg = tri(g.activeButtonBg, bg);
+    g.activeButtonBorder = tri(g.activeButtonBorder, bd);
+    if (!(g.activeBgOpacity >= 0)) g.activeBgOpacity = g.buttonBgOpacity === undefined ? 100 : g.buttonBgOpacity;
+    if (!(g.activeBorderWidth >= 1)) g.activeBorderWidth = g.borderWidth || 1;
+    if (!g.activeBgColor) g.activeBgColor = g.buttonBgColor || '';
+    if (!g.activeIconColor) g.activeIconColor = g.iconColor || '';
+}
+
 module.exports = function MigrateSettings(from_ver, to_ver, settings) {
     if (from_ver === undefined || from_ver === null)
         return overlay(DefaultSettings, settings || {});
     if (from_ver === to_ver)
         return settings;
+    if (from_ver < 2 && settings) toV2(settings.gui);
     const result = overlay(DefaultSettings, settings);
     // Пресеты и иконки — как есть (их проверяют мод и окно при использовании)
     if (plain(settings && settings.characters)) result.characters = clone(settings.characters);

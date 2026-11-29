@@ -104,13 +104,13 @@
         </div>
         <div class="group">
             <h3>Включённый пресет</h3>
-            <div class="row stack" data-key="gui.activeIconColor" data-type="color" data-palette="fg" data-auto="Как у обычной"><span>Цвет иконки<small>Радуга — как у обычной кнопки</small></span></div>
-            <div class="row stack" data-key="gui.activeButtonBg" data-type="seg" data-options="same:Как у обычной|on:Вкл|off:Выкл"><span>Фон<small>Например, обычные кнопки без фона, а включённый пресет — на плитке</small></span></div>
-            <div class="row stack" data-key="gui.activeBgColor" data-type="color" data-palette="bg" data-auto="Как у обычной"><span>Цвет фона<small>Радуга — как у обычной кнопки</small></span></div>
-            <div class="row" data-key="gui.activeBgOpacity" data-type="range" data-min="-1" data-max="100" data-step="1" data-unit="%" data-auto="как у обычной"><span>Непрозрачность фона</span></div>
-            <div class="row stack" data-key="gui.activeButtonBorder" data-type="seg" data-options="same:Как у обычной|on:Вкл|off:Выкл"><span>Рамка</span></div>
+            <div class="row stack" data-key="gui.activeIconColor" data-type="color" data-palette="fg" data-auto="Цвет пресета"><span>Цвет иконки<small>Радуга — цвет, выбранный в редакторе пресета</small></span></div>
+            <div class="row" data-key="gui.activeButtonBg" data-type="bool"><span>Фон<small>Настраивается отдельно от обычной кнопки: например, обычные без фона, а включённый пресет — на плитке</small></span></div>
+            <div class="row stack" data-key="gui.activeBgColor" data-type="color" data-palette="bg" data-auto="По теме"><span>Цвет фона<small>Радуга — цвет темы</small></span></div>
+            <div class="row" data-key="gui.activeBgOpacity" data-type="range" data-min="0" data-max="100" data-step="5" data-unit="%"><span>Непрозрачность фона</span></div>
+            <div class="row" data-key="gui.activeButtonBorder" data-type="bool"><span>Рамка</span></div>
             <div class="row stack" data-key="gui.activeBorderColor" data-type="color" data-palette="fg" data-auto="Золотой"><span>Цвет рамки и свечения<small>Радуга — золотой цвет темы. Без фона светится сама иконка</small></span></div>
-            <div class="row" data-key="gui.activeBorderWidth" data-type="range" data-min="0" data-max="4" data-step="1" data-unit=" px" data-zero="как у обычной"><span>Толщина рамки</span></div>
+            <div class="row" data-key="gui.activeBorderWidth" data-type="range" data-min="1" data-max="4" data-step="1" data-unit=" px"><span>Толщина рамки</span></div>
         </div>
         <div class="row static reset-row"><button class="small" id="btn-reset-look">Вернуть вид по умолчанию</button></div>
     </section>

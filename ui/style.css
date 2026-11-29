@@ -282,14 +282,13 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .bar.pad .big { padding: var(--ipad); }
 .bar.pad .big .ico, .bar.pad.no-bg .big .ico { width: 100%; height: 100%; }
 .bar.no-border .big { border-color: transparent; }
-.bar.no-border .cbtn.active .big { border-color: transparent; box-shadow: 0 0 10px rgba(var(--act-bd-rgb, var(--gold-rgb)), .7); }
 .bar.column { flex-direction: column; align-items: center; }
 .cbtn { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: transparent; padding: 0; }
 .cbtn .big { width: var(--isz, 56px); height: var(--isz, 56px); }
 .cbtn span { font-size: 11px; color: var(--muted); max-width: calc(var(--isz, 56px) + 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cbtn.active .big {
-    background: radial-gradient(circle at 50% 35%, rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a, var(--tile-a))), rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a2, var(--tile-a2))));
-    border-color: var(--act-bd, var(--gold)); border-width: var(--act-bdw, var(--bdw, 1px)); box-shadow: 0 0 9px rgba(var(--act-bd-rgb, var(--gold-rgb)), .55);
+.bar .cbtn.active .big, .cbtn.active .big {
+    background: radial-gradient(circle at 50% 35%, rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a, 1)), rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a2, .75)));
+    border-style: solid; border-color: var(--act-bd, var(--gold)); border-width: var(--act-bdw, 1px); box-shadow: 0 0 9px rgba(var(--act-bd-rgb, var(--gold-rgb)), .55);
 }
 .cbtn.active span { color: var(--act-bd, var(--gold)); }
 .cbtn.blocked .big { opacity: .5; cursor: not-allowed; }
@@ -320,8 +319,7 @@ body.busy .now-value, body.busy .cbtn .big { animation: pulse 1s infinite; }
 .bar .big .ico { filter: var(--ish); }
 .bar.no-bg .big .ico { width: 84%; height: 84%; }
 .bar.no-bg .cbtn:hover .big .ico { filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), .9)) var(--ish); }
-.bar.no-bg .cbtn.active .big { box-shadow: none; border-color: transparent; }
-.bar.no-bg .cbtn.active .big .ico { filter: drop-shadow(0 0 6px rgba(var(--act-bd-rgb, var(--gold-rgb)), .95)) var(--ish); }
+.bar.act-no-bg .cbtn.active .big .ico { filter: drop-shadow(0 0 6px rgba(var(--act-bd-rgb, var(--gold-rgb)), .95)) var(--ish); }
 .bar.no-bg .cbtn span { text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 html { background: transparent; }
 body.transparent { background: transparent; }
@@ -377,7 +375,7 @@ button.chip:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* ---------- свечение выключено (настройка «Свечение») ---------- */
 .bar:not(.glow) .cbtn.active .big, .bar:not(.glow) .big:hover:not(:disabled) { box-shadow: none; }
-.bar:not(.glow).no-bg .cbtn:hover .big .ico, .bar:not(.glow).no-bg .cbtn.active .big .ico { filter: var(--ish); }
+.bar:not(.glow).no-bg .cbtn:hover .big .ico, .bar:not(.glow).act-no-bg .cbtn.active .big .ico { filter: var(--ish); }
 
 /* ---------- перенос пресетов ---------- */
 .new #btn-import { flex: none; }
@@ -394,13 +392,9 @@ button.chip:hover { box-shadow: inset 0 0 0 1px var(--accent); }
     .toast { left: 58px; right: 8px; width: auto; top: 40px; bottom: auto; max-height: none; }
 }
 
-/* ---------- включённый пресет: фон и рамка «всегда» или «никогда» (после правил no-bg / no-border) ---------- */
-.bar.act-bg-on .cbtn.active .big {
-    background: radial-gradient(circle at 50% 35%, rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a, var(--tile-a))), rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a2, var(--tile-a2))));
-}
-.bar.act-bg-off .cbtn.active .big { background: transparent; }
-.bar.act-bd-on .cbtn.active .big { border-color: var(--act-bd, var(--gold)); border-width: var(--act-bdw, var(--bdw, 1px)); }
-.bar.act-bd-off .cbtn.active .big { border-color: transparent; }
+/* ---------- включённый пресет без фона или без рамки (независимо от обычной кнопки) ---------- */
+.bar.act-no-bg .cbtn.active .big { background: transparent; box-shadow: none; }
+.bar.act-no-border .cbtn.active .big { border-color: transparent; }
 .seg { flex: none; }
 .seg button { white-space: nowrap; }
 .row.stack > .seg { margin-left: auto; }

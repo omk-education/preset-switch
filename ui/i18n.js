@@ -242,12 +242,11 @@ DICT.en = {
     'Все пресеты скрыты с панели': 'All presets are hidden from the bar',
     // ---------------------------------------------------------------- 5.0.2: замечания после проверки
     'preset <имя> — включить пресет': 'preset <name>: activate a preset',
+    'Настраивается отдельно от обычной кнопки: например, обычные без фона, а включённый пресет — на плитке': 'Set separately from normal buttons: for example, bare normal buttons and the active preset on a tile',
     'символы: пропущены — пресет не подходит этому персонажу ({n} из {total} символов ему неизвестны). Настройте символы и нажмите «Перезаписать текущим»': 'glyphs: skipped, the preset does not fit this character ({n} of {total} glyphs are unknown to it). Set up glyphs and press "Overwrite with current"',
     '{id} (нет у персонажа)': '{id} (not available to this character)',
     'пресет сделан для другого класса ({cls}): символы и улучшения не перенесены': 'the preset was made for another class ({cls}): glyphs and advancements were not imported',
     'Фон': 'Background',
-    'Например, обычные кнопки без фона, а включённый пресет — на плитке': 'For example, normal buttons without a background and the active preset on a tile',
-    'как у обычной': 'same as normal',
     'Вкл': 'On',
     'Выкл': 'Off',
 
@@ -363,7 +362,6 @@ DICT.en = {
     'Что мод запомнил и как устроены наборы символов.': 'What the mod has learned and how glyph sets work.',
     'Если открыто окно взаимодействия (NPC, банк, торговля, крафт), сервер не меняет весь набор сразу. Что делать в этом случае, выбирается в разделе «Переключение».': 'If an interaction window is open (NPC, bank, trade, crafting), the server does not change the whole set at once. What to do in that case is set in the "Switching" section.',
     'авто': 'auto',
-    'Как у обычной': 'Same as normal',
     'Золотой': 'Gold',
     'По умолчанию': 'Default',
 

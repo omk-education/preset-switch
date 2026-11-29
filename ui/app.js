@@ -419,9 +419,8 @@ function renderSettings(s) {
     for (const row of document.querySelectorAll('#view-settings .row[data-key]')) if (row.update) row.update(optValue(row.dataset.key));
     // Фон, рамка и их цвета имеют смысл только при включённом фоне кнопок; цвет и толщина рамки — при включённой рамке
     const o = s.options;
-    // Включённый пресет: фон есть, если он «Вкл» или «как у обычной» при включённом фоне; рамка — так же
-    const actBg = o.activeButtonBg === 'on' || (o.activeButtonBg !== 'off' && o.buttonBg);
-    const actBd = o.activeButtonBorder === 'on' || (o.activeButtonBorder !== 'off' && o.buttonBg && o.buttonBorder);
+    // Включённый пресет настраивается независимо от обычной кнопки
+    const actBg = o.activeButtonBg !== false, actBd = o.activeButtonBorder !== false;
     const dep = { 'gui.buttonBgColor': o.buttonBg, 'gui.buttonBgOpacity': o.buttonBg, 'gui.buttonBorder': o.buttonBg,
         'gui.borderColor': o.buttonBg && o.buttonBorder, 'gui.borderWidth': o.buttonBg && o.buttonBorder,
         'gui.activeBgColor': actBg, 'gui.activeBgOpacity': actBg, 'gui.activeBorderWidth': actBd };
@@ -451,7 +450,7 @@ for (const nav of document.querySelectorAll('#side .nav')) nav.addEventListener(
 const LOOK_DEFAULTS = { 'gui.iconSize': 56, 'gui.iconPadding': -1, 'gui.iconShadow': true, 'gui.glow': true, 'gui.radius': 10, 'gui.labels': true, 'gui.layout': 'row', 'gui.iconColor': '', 'gui.buttonBg': true,
     'gui.buttonBgColor': '', 'gui.buttonBgOpacity': 100, 'gui.buttonBorder': true, 'gui.borderColor': '', 'gui.borderWidth': 1,
     'gui.activeIconColor': '', 'gui.activeBgColor': '', 'gui.activeBorderColor': '',
-    'gui.activeButtonBg': 'same', 'gui.activeBgOpacity': -1, 'gui.activeButtonBorder': 'same', 'gui.activeBorderWidth': 0 };
+    'gui.activeButtonBg': true, 'gui.activeBgOpacity': 100, 'gui.activeButtonBorder': true, 'gui.activeBorderWidth': 1 };
 $('btn-reset-look').replaceWith((() => {
     const b = confirmButton(tr('Вернуть вид по умолчанию'), tr('Точно вернуть?'), '', () => { for (const [k, v] of Object.entries(LOOK_DEFAULTS)) setOpt(k, v); });
     b.id = 'btn-reset-look';

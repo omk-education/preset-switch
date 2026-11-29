@@ -98,19 +98,18 @@ function applyBarLook(box, o) {
     set('--tile-rgb', rgb);
     set('--tile-a', String(a));
     set('--tile-a2', String(Math.min(1, a * 0.75)));
-    set('--act-rgb', hexRgb(o.activeBgColor) || rgb);
+    // Включённый пресет настраивается независимо: свой фон (цвет темы по умолчанию), рамка, цвета
+    const themeRgb = getComputedStyle(document.body).getPropertyValue('--tile-theme-rgb').trim();
+    set('--act-rgb', hexRgb(o.activeBgColor) || themeRgb);
     set('--bd', o.borderColor || '');
     set('--act-bd', o.activeBorderColor || '');
     set('--act-bd-rgb', hexRgb(o.activeBorderColor) || '');
-    // Фон и рамка включённого пресета: как у обычной кнопки, всегда или никогда
-    for (const v of ['on', 'off']) {
-        box.classList.toggle(`act-bg-${v}`, o.activeButtonBg === v);
-        box.classList.toggle(`act-bd-${v}`, o.activeButtonBorder === v);
-    }
-    const aa = o.activeBgOpacity === undefined || o.activeBgOpacity < 0 ? null : o.activeBgOpacity / 100;
-    set('--act-a', aa === null ? '' : String(aa));
-    set('--act-a2', aa === null ? '' : String(Math.min(1, aa * 0.75)));
-    set('--act-bdw', o.activeBorderWidth > 0 ? `${o.activeBorderWidth}px` : '');
+    box.classList.toggle('act-no-bg', o.activeButtonBg === false);
+    box.classList.toggle('act-no-border', o.activeButtonBorder === false);
+    const aa = (o.activeBgOpacity === undefined || o.activeBgOpacity < 0 ? 100 : o.activeBgOpacity) / 100;
+    set('--act-a', String(aa));
+    set('--act-a2', String(Math.min(1, aa * 0.75)));
+    set('--act-bdw', `${o.activeBorderWidth >= 1 ? o.activeBorderWidth : 1}px`);
     set('--bdw', `${o.borderWidth || 1}px`);
     set('--rad', `${o.radius === undefined ? 10 : o.radius}px`);
     const pad = o.iconPadding === undefined ? -1 : o.iconPadding;
@@ -118,7 +117,7 @@ function applyBarLook(box, o) {
     set('--ipad', pad >= 0 ? `${pad}px` : '');
 }
 function barButton(b, o, { blocked = false, title = '', onClick = null } = {}) {
-    const color = b.active && o.activeIconColor ? o.activeIconColor : (o.iconColor || colorOf(b));
+    const color = b.active ? (o.activeIconColor || colorOf(b)) : (o.iconColor || colorOf(b));
     return el('button', {
         class: `cbtn${b.active ? ' active' : ''}${blocked ? ' blocked' : ''}${b.unsaved ? ' unsaved' : ''}`,
         title: title || null,

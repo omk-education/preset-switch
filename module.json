@@ -9,7 +9,7 @@
     "options": {
         "cliName": "Preset Switch",
         "guiName": "Preset Switch",
-        "settingsVersion": 1,
+        "settingsVersion": 2,
         "settingsFile": "config.json",
         "settingsMigrator": "settings_migrator.js",
         "reloadable": true
