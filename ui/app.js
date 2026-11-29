@@ -426,7 +426,7 @@ function renderSettings(s) {
     if (view === 'look') renderLookPreview(s);
     const l = s.learned || {};
     $('learned-info').textContent = tr('страниц талантов: {ep}{ept}, опций улучшения: {polish}{pt}', { ep: l.epPages || 0, ept: l.epTemplate ? tr(' (+шаблон)') : '', polish: l.polish || 0, pt: l.polishTemplate ? tr(' (+шаблон)') : '' });
-    $('version').textContent = s.version ? `build-switcher ${s.version}` : '';
+    $('version').textContent = s.version ? `preset-switch ${s.version}` : '';
     const hkRow = document.querySelector('.row[data-key="hotkeysEnabled"]');
     if (hkRow) hkRow.classList.toggle('hidden', !s.hotkeysAvailable);
 }

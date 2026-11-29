@@ -1,4 +1,4 @@
-# Build Switcher
+# Preset Switch
 
 [Русский](README.md) | **English**
 
@@ -12,7 +12,7 @@ The mod started as a "tank ⇄ DPS" switcher, but you can have as many presets a
 - **Button bar over the game**: just the preset icons; it does not steal focus from the game, hides on the character selection screen and, optionally, while the game is inactive.
 - **Hotkeys** per preset, working even when the windows are minimized.
 - **Character or shared presets**: a shared preset appears on every character, while each character keeps its own content.
-- **Servant summon** from the active build on login.
+- **Servant summon** from the active preset on login.
 - **Preset copying** to make a variant quickly ("dd" → "dd-boss").
 - **Backup and transfer**: all presets in one file for another computer, sharing single presets.
 - **Manager window** with preset cards: what matches the current state, what differs, what is turned off.
@@ -24,11 +24,11 @@ The mod started as a "tank ⇄ DPS" switcher, but you can have as many presets a
 
 **Option 1. One file (recommended).**
 
-1. Create the folder `TeraToolbox/mods/build-switcher/`.
-2. Put only [`module.json`](https://raw.githubusercontent.com/omk-education/build-switcher/main/module.json) into it (right-click the link → "Save as").
+1. Create the folder `TeraToolbox/mods/preset-switch/`.
+2. Put only [`module.json`](https://raw.githubusercontent.com/omk-education/preset-switch/main/module.json) into it (right-click the link → "Save as").
 3. Start Toolbox. It detects the new mod and downloads the rest.
 
-**Option 2. Manually.** Download the repository (Code → Download ZIP) and copy its contents to `TeraToolbox/mods/build-switcher/`.
+**Option 2. Manually.** Download the repository (Code → Download ZIP) and copy its contents to `TeraToolbox/mods/preset-switch/`.
 
 The mod windows work only in **TeraToolbox.exe** (with the GUI). The console version keeps the chat commands.
 
@@ -38,10 +38,10 @@ On every start Toolbox compares the mod files with `manifest.json` in this repos
 
 ## Quick start
 
-1. Log in to a character. The button bar appears; ⚙ on the bar or `/8 build gui` opens the manager window.
+1. Log in to a character. The button bar appears; ⚙ on the bar or `/8 preset gui` opens the manager window.
 2. Set up your first preset in game: put on gear and costumes, summon a servant, pick a card preset, talent page, glyphs and skill advancement options.
    **Click the talent page and skill advancement options now**, even if they are already selected: the mod learns the packets the client sends (see "How it works").
-3. In the manager window type a name (for example, `tank`) and press **"+ Save current"**. Or in chat: `/8 build save tank`.
+3. In the manager window type a name (for example, `tank`) and press **"+ Save current"**. Or in chat: `/8 preset save tank`.
 4. Set up and save the second preset the same way (for example, `dd`).
 5. Click the preset button on the bar or in the manager window, or type `/8 dd`.
 
@@ -59,7 +59,7 @@ If a preset card says "Needs learning: …", switch that thing manually in game 
 | Glyphs | the list of enabled glyphs | `C_CREST_APPLY_LIST`; whatever the server did not apply is fixed one by one |
 | Skill advancement | skill advancement options | `C_RQ_SKILL_POLISHING_CHANGE_OPTION` (learned packet) |
 
-The mod changes only what differs from the current state, and never touches a part that is turned off. Turn a part off in the preset editor ("What to switch"), by clicking its chip on the preset card, or with `/8 build part tank equip off`.
+The mod changes only what differs from the current state, and never touches a part that is turned off. Turn a part off in the preset editor ("What to switch"), by clicking its chip on the preset card, or with `/8 preset part tank equip off`.
 
 ## Manager window
 
@@ -80,17 +80,17 @@ The menu on the left holds **"Presets"** and the settings sections. In a narrow 
 **Character or shared preset.**
 - **This character** (default): the preset and its button exist only on this character.
 - **Shared**: the button is shown on every character. Name, icon, color, hotkey, bar visibility and part selection are common, while each character saves its own content. Until the preset is saved for a character, its bar button is dimmed and the card offers "Save for this character".
-- A shared preset can be switched back to "This character": it becomes a separate build on every character that had it saved. Nothing is lost.
+- A shared preset can be switched back to "This character": it becomes a separate preset on every character that had it saved. Nothing is lost.
 
 ## Copying, backup and transfer
 
-**Copy** (preset editor or `/8 build copy dd dd-boss`) creates a copy next to the original preset: all content, icon, color and part selection, but not the hotkey. Without a new name the copy is called `dd-2`. The editor opens on the copy right away: change what you need, for example equip another weapon and press "Overwrite with current".
+**Copy** (preset editor or `/8 preset copy dd dd-boss`) creates a copy next to the original preset: all content, icon, color and part selection, but not the hotkey. Without a new name the copy is called `dd-2`. The editor opens on the copy right away: change what you need, for example equip another weapon and press "Overwrite with current".
 
-**Backup** ("Data" → "Save a backup" or `/8 build backup`) is one file with all presets of all characters, shared presets, custom icons and learned packets. To move your presets to another computer, save a backup and load it there.
+**Backup** ("Data" → "Save a backup" or `/8 preset backup`) is one file with all presets of all characters, shared presets, custom icons and learned packets. To move your presets to another computer, save a backup and load it there.
 
-**Share a preset**: preset editor → "To file" (or `/8 build export tank`). The file contains the current character's preset and its custom icon, but not the hotkey.
+**Share a preset**: preset editor → "To file" (or `/8 preset export tank`). The file contains the current character's preset and its custom icon, but not the hotkey.
 
-**Load** ("From file…" on the "Presets" page, "Data" → "Load…" or `/8 build import file_name`):
+**Load** ("From file…" on the "Presets" page, "Data" → "Load…" or `/8 preset import file_name`):
 - Existing presets are never changed or deleted. If a name is taken, the loaded preset gets a `-2`, `-3`… suffix.
 - A backup is spread over the characters as it was. Only missing learned packets are added; a hotkey already used by another preset is not imported.
 - A single preset goes to the current character. If the file was made on another character, gear, costumes and servant are not imported (they are tied to the owner's items): save yours with "Overwrite with current". If the preset was made for another class, the mod warns that glyphs and advancements may not fit.
@@ -101,7 +101,7 @@ The manager window saves and opens files through the usual file dialog ("Documen
 ## Button bar
 
 - Clicking a button activates the preset. The active preset has a highlighted border and glow.
-- Hovering shows 🔒 (lock), ⚙ (manager window) and × (hide the bar; bring it back with ▭▭▭ in the manager window or `/8 build bar`).
+- Hovering shows 🔒 (lock), ⚙ (manager window) and × (hide the bar; bring it back with ▭▭▭ in the manager window or `/8 preset bar`).
 - Dragging: hold the mouse button on the bar and move. A locked bar does not move.
 - The bar is shown only on a character. With "Hide when the game is inactive" it disappears while you are in another window.
 - The mod watches the bar window: if it stops responding or painting, it is recreated automatically (the Toolbox window shows `bar window …: recreating it`).
@@ -128,27 +128,27 @@ The manager window saves and opens files through the usual file dialog ("Documen
 | Command | Action |
 |---|---|
 | `/8 <name>` | activate a preset (short commands from `shortcuts`, `tank` and `dd` by default) |
-| `/8 build <name>` | activate any preset (`preset`, `билд` or `пресет` work instead of `build`) |
-| `/8 build save <name>` | save the current state as a preset (for a shared preset: this character's content) |
-| `/8 build list` | list presets (shared ones are marked `*`) |
-| `/8 build show <name>` | preset contents and what matches the current state |
-| `/8 build copy <name> [new name]` | copy a preset |
-| `/8 build del <name>` | delete a preset |
-| `/8 build part <name> <part> on/off` | turn a part on or off: `equip`, `costume`, `servant`, `cards`, `talents`, `crests`, `polish` |
-| `/8 build backup` | back up all presets to the mod's `backups` folder |
-| `/8 build export <name>` | export a preset to the `backups` folder |
-| `/8 build import <file>` | load a file from the `backups` folder or by full path |
-| `/8 build status` | current state and learned packets |
-| `/8 build gui` | manager window |
-| `/8 build bar` | show or hide the button bar |
-| `/8 build lock` | lock or unlock the bar |
-| `/8 build lang ru` / `en` | interface and message language |
-| `/8 build on` / `off` | enable or disable the mod |
-| `/8 build debug` | packet log (to chat and the Toolbox log) |
-| `/8 build bardebug` | button bar debug log |
-| `/8 build bartest` | check the button bar |
-| `/8 build barreset` | recreate the button bar |
-| `/8 build forget` | forget learned packets |
+| `/8 preset <name>` | activate any preset (`пресет`, and the old `build` and `билд`, work instead of `preset`) |
+| `/8 preset save <name>` | save the current state as a preset (for a shared preset: this character's content) |
+| `/8 preset list` | list presets (shared ones are marked `*`) |
+| `/8 preset show <name>` | preset contents and what matches the current state |
+| `/8 preset copy <name> [new name]` | copy a preset |
+| `/8 preset del <name>` | delete a preset |
+| `/8 preset part <name> <part> on/off` | turn a part on or off: `equip`, `costume`, `servant`, `cards`, `talents`, `crests`, `polish` |
+| `/8 preset backup` | back up all presets to the mod's `backups` folder |
+| `/8 preset export <name>` | export a preset to the `backups` folder |
+| `/8 preset import <file>` | load a file from the `backups` folder or by full path |
+| `/8 preset status` | current state and learned packets |
+| `/8 preset gui` | manager window |
+| `/8 preset bar` | show or hide the button bar |
+| `/8 preset lock` | lock or unlock the bar |
+| `/8 preset lang ru` / `en` | interface and message language |
+| `/8 preset on` / `off` | enable or disable the mod |
+| `/8 preset debug` | packet log (to chat and the Toolbox log) |
+| `/8 preset bardebug` | button bar debug log |
+| `/8 preset bartest` | check the button bar |
+| `/8 preset barreset` | recreate the button bar |
+| `/8 preset forget` | forget learned packets |
 
 ## How it works and game specifics
 
@@ -164,14 +164,14 @@ The manager window saves and opens files through the usual file dialog ("Documen
 
 ## Troubleshooting
 
-**A build part does not switch.** Type `/8 build debug`, switch that thing manually in game and send the lines from the Toolbox log.
+**A preset part does not switch.** Type `/8 preset debug`, switch that thing manually in game and send the lines from the Toolbox log.
 
-**The button bar does not react.** Turn on its log: `/8 build bardebug` or "Data" → "Bar debug log". Events go to `bar-debug.log` in the mod folder, and the bar shows a line with a clock and click counters:
+**The button bar does not react.** Turn on its log: `/8 preset bardebug` or "Data" → "Bar debug log". Events go to `bar-debug.log` in the mod folder, and the bar shows a line with a clock and click counters:
 - the clock stops: the bar page itself is frozen;
 - the clock ticks but clicks are not counted: the mouse does not reach the bar;
 - clicks are counted but the preset does not switch: the link to the mod is broken.
 
-When it happens, type `/8 build bartest` and send `bar-debug.log`. `/8 build barreset` recreates the bar. Turn the log off with `/8 build bardebug off`.
+When it happens, type `/8 preset bartest` and send `bar-debug.log`. `/8 preset barreset` recreates the bar. Turn the log off with `/8 preset bardebug off`.
 
 A known Windows quirk: after the bar has been hidden and shown again, a non-focusable window may stop receiving mouse-button presses (only the release arrives). That is why bar buttons act on mouse release. Such clicks appear in the log as `orphan pointerup`.
 

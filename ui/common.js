@@ -4,7 +4,7 @@
 /* global I18N, DEFAULT_COLOR */
 
 // ---------------------------------------------------------------- связь с модом (свой канал, см. lib/gui.js)
-const CHANNEL = 'build-switcher';
+const CHANNEL = 'preset-switch';
 let ipc = null, webFrame = null;
 try { const e = require('electron'); ipc = e.ipcRenderer; webFrame = e.webFrame; } catch (_) { /* предпросмотр в браузере */ }
 

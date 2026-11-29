@@ -119,7 +119,7 @@ document.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(
 
 handlers.state = render;
 
-// ---------------------------------------------------------------- отладка (/8 build bardebug)
+// ---------------------------------------------------------------- отладка (/8 preset bardebug)
 // Строка под кнопками: часы (идут каждую секунду, если страница жива), номер последнего состояния от мода,
 // счётчики нажатий и последнее событие. События мыши и окна уходят в журнал мода (bar-debug.log).
 const dbg = { on: false, seq: 0, stateAt: 0, down: 0, up: 0, click: 0, sent: 0, last: '-', lastAt: 0, ticks: 0, rafAt: 0, timer: null, queue: [] };
@@ -168,7 +168,7 @@ window.addEventListener('focus', () => dbgEvent('window focus'));
 window.addEventListener('blur', () => dbgEvent('window blur'));
 window.addEventListener('resize', () => dbgEvent(`resize ${innerWidth}x${innerHeight}`));
 
-// /8 build bartest: самопроверка страницы
+// /8 preset bartest: самопроверка страницы
 handlers.diag = () => {
     const ago = t => (t ? `${((Date.now() - t) / 1000).toFixed(1)}s` : 'never');
     const first = document.querySelector('#bar .cbtn');

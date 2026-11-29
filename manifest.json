@@ -1,20 +1,20 @@
 {
     "files": {
-        "README.en.md": "fe8d42e41e1fa020da9b03ca72ac3f390a18aa1fd1255de925475e2605f9422e",
-        "README.md": "d8959ca0e6ddac84d1961e7e625ffb241dd97a3e4b9a4a9380d76bfef49ba4b7",
-        "index.js": "2b8d65f21228e34d47fa966d7519155c4a21827e429d83ff6acff68ceb8c5f91",
-        "lib/gui.js": "a1e8ee26a3aef4853291719bdcb542a645ee294943fdd981f5788c9532720ee0",
-        "lib/transfer.js": "14ad2737bd2d07b544fdba9a980fbc6dc23e2e82d36bc774ecb416fbfcfa97a2",
-        "module.json": "e51e13c5a3b09bb7a15dd9fbe5e05a0d7dabacfe06b89dd2733ba6aea1ac7c0d",
+        "README.en.md": "e707bc827cefd25247376a0303040a476e916f9e356b76a171d6dc542d50adcd",
+        "README.md": "b4585492f8af5546d182ab429f5740b64b9d960988e3eea0716c592c471dd025",
+        "index.js": "7d832be0d07dc9781bca8b26a3fe1ebd91602ab998064a23559b495409e7049a",
+        "lib/gui.js": "95bfd4652d3416cd3a77e934686a7140aaff06d245c380c8b67c150000e3cd61",
+        "lib/transfer.js": "95e86131d63dbccd4f55d702beabd5086eff22dd81291de65fe9b4ae3a3726d7",
+        "module.json": "a4e0d623c7c9eeb5c0113832a6f801d2718fe12adb7ec3786ed93fecfd38d82b",
         "settings_migrator.js": "c69c91ce2120acb75699e989edfb034456abeac1bf35ea37fe6e2c4a78ceedae",
-        "ui/app.js": "023d0ef5397e50c2ae8e1aeb2d95325986d9d1e29f5489df9d71591ec942aa79",
-        "ui/bar.html": "aec132189bbfcd3477172d8793214504a7fe0caae428f8f00b627a6f8babf734",
-        "ui/bar.js": "ce02fa445cc0931b0b51d9636ce7f84dbd6de6102bb031a73967ddce434ebe7a",
-        "ui/common.js": "3f548dfdaadaf568b133e25e26953858d170a5e3d9784a364078e6c139567844",
-        "ui/i18n.js": "a1c04b42367e0b585662daf48fe6910c87db5cc3d737cee7bad156c76efd4068",
+        "ui/app.js": "8bca0d23131b2c033930931435d415feaae6f7dab6baaa8edb37ae738d0dc2a9",
+        "ui/bar.html": "bc5f2d21a1d48a488e6e18ad8aabe369d0e874fdf60d019c23625a1e2a12dfb4",
+        "ui/bar.js": "fb91383072615add82bdf88b69ce8b2c570bcd70ee1ca0e7ed2b170c0d6394b1",
+        "ui/common.js": "7b83eb8ce894cc869ef8dbfbcd0b87949deed575f9412d1cb96ad646051515ae",
+        "ui/i18n.js": "91ea17b2a7607b2e4f966b74a3775f751b5e23a95f3bc3fe394d880fc555c0f6",
         "ui/icon.png": "153c6b94c62a6de3bd11694f61834e5c937fbfebb45621132679adca35b2f156",
         "ui/icons.js": "d4cfa0f2df2b80fe722ec641ad12add7ac3bc5335576f0f8baa0953c3a7646e5",
-        "ui/index.html": "c3355b5966df8e1039500c46c0327d334db9f457ee87362a44708cbbcdd319dd",
+        "ui/index.html": "df81e905407138267a0ef85f16f0c9adfebfc092853eccf8394bef3e3e73cad4",
         "ui/style.css": "095d95db7f146384acbe977d54f35f9b82d3709e3c0dc181dcc99d59d773c6ad"
     }
 }

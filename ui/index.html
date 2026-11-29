@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Build Switcher</title>
+<title>Preset Switch</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,14 +11,14 @@
 <header class="titlebar" id="titlebar">
     <div class="brand">
         <svg class="ico brand-icon" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
-        <span class="title">Build Switcher</span>
+        <span class="title">Preset Switch</span>
         <span class="char" id="char"></span>
     </div>
     <div class="win-buttons">
         <button class="win" id="btn-bar" title="Панель кнопок: показать или скрыть"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="5" height="8" rx="1.5"/><rect x="9.5" y="8" width="5" height="8" rx="1.5"/><rect x="16" y="8" width="5" height="8" rx="1.5"/></svg></button>
         <button class="win" id="btn-pin" title="Окно управления поверх всех окон"><svg viewBox="0 0 24 24"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg></button>
         <button class="win" id="btn-min" title="Свернуть"><svg viewBox="0 0 24 24"><path d="M5 18h14"/></svg></button>
-        <button class="win close" id="btn-close" title="Закрыть (открыть снова: /8 build gui)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="win close" id="btn-close" title="Закрыть (открыть снова: /8 preset gui)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 </header>
 
@@ -65,11 +65,11 @@
         <h2>Панель кнопок</h2>
         <p class="page-desc">Где и когда видна панель с кнопками пресетов. Она показывается только на персонаже, на экране выбора персонажа её нет.</p>
         <div class="group">
-            <div class="row" data-key="gui.barOnLogin" data-type="bool"><span>Показывать при входе в игру<small>Скрыть и вернуть: кнопка панели в заголовке или /8 build bar</small></span></div>
+            <div class="row" data-key="gui.barOnLogin" data-type="bool"><span>Показывать при входе в игру<small>Скрыть и вернуть: кнопка панели в заголовке или /8 preset bar</small></span></div>
             <div class="row" data-key="gui.barOnTop" data-type="bool"><span>Поверх всех окон<small>Игра должна быть в режиме «Окно» или «Окно без рамки»</small></span></div>
             <div class="row" data-key="gui.barNoFocus" data-type="bool"><span>Не забирать фокус у игры<small>После нажатия на кнопку игра остаётся активной. Панель перезапустится</small></span></div>
             <div class="row" data-key="gui.hideUnfocused" data-type="bool"><span>Скрывать, когда игра неактивна<small>Панель исчезает, если вы переключились в другое окно или свернули игру, и появляется, когда вы вернётесь</small></span></div>
-            <div class="row" data-key="gui.barLocked" data-type="bool"><span>Закрепить панель<small>Панель нельзя сдвинуть мышью. Также: замок на панели или /8 build lock</small></span></div>
+            <div class="row" data-key="gui.barLocked" data-type="bool"><span>Закрепить панель<small>Панель нельзя сдвинуть мышью. Также: замок на панели или /8 preset lock</small></span></div>
         </div>
         <div class="group">
             <div class="row" data-key="gui.transparentBg" data-type="bool"><span>Прозрачная панель<small>Над игрой видны только кнопки. Панель перезапустится</small></span></div>
@@ -115,7 +115,7 @@
         <h2>Окно и язык</h2>
         <p class="page-desc">Это окно, тема оформления и язык интерфейса.</p>
         <div class="group">
-            <div class="row" data-key="gui.managerOnLogin" data-type="bool"><span>Открывать при входе в игру<small>Открыть вручную: ⚙ на панели или /8 build gui</small></span></div>
+            <div class="row" data-key="gui.managerOnLogin" data-type="bool"><span>Открывать при входе в игру<small>Открыть вручную: ⚙ на панели или /8 preset gui</small></span></div>
             <div class="row" data-key="gui.managerOnTop" data-type="bool"><span>Поверх всех окон</span></div>
             <div class="row" data-key="gui.zoom" data-type="range" data-min="70" data-max="150" data-step="5" data-unit="%"><span>Масштаб интерфейса<small>Для панели и окна управления</small></span></div>
             <div class="row" data-key="gui.theme" data-type="theme"><span>Тема</span></div>
@@ -156,18 +156,18 @@
         </div>
         <div class="group">
             <h3>Резервная копия и перенос</h3>
-            <div class="row static"><span>Сохранить резервную копию<small>Все пресеты всех персонажей, общие пресеты, свои иконки и выученные пакеты — в один файл. Подходит для переноса на другой компьютер. Также: /8 build backup</small></span>
+            <div class="row static"><span>Сохранить резервную копию<small>Все пресеты всех персонажей, общие пресеты, свои иконки и выученные пакеты — в один файл. Подходит для переноса на другой компьютер. Также: /8 preset backup</small></span>
                 <button class="small" id="btn-backup">Сохранить…</button></div>
-            <div class="row static"><span>Загрузить из файла<small>Резервную копию или пресет, которым с вами поделились. Существующие пресеты не меняются: если имя занято, новый получит суффикс -2. Также: /8 build import имя_файла</small></span>
+            <div class="row static"><span>Загрузить из файла<small>Резервную копию или пресет, которым с вами поделились. Существующие пресеты не меняются: если имя занято, новый получит суффикс -2. Также: /8 preset import имя_файла</small></span>
                 <button class="small" id="btn-import2">Загрузить…</button></div>
             <p class="hint group-note">Поделиться одним пресетом: редактор пресета → «В файл». У другого персонажа экипировка, костюмы и помощник из такого файла не переносятся — они привязаны к предметам владельца.</p>
         </div>
         <div class="group">
             <h3>Отладка панели кнопок</h3>
-            <div class="row" data-key="gui.barDebug" data-type="bool"><span>Журнал отладки панели<small>Пишет события панели в файл bar-debug.log в папке мода и показывает на панели строку состояния: часы идут каждую секунду, пока панель жива. Также: /8 build bardebug</small></span></div>
-            <div class="row static"><span>Проверить панель<small>Снимок окна панели и самопроверка страницы — в чат и в журнал. Также: /8 build bartest</small></span>
+            <div class="row" data-key="gui.barDebug" data-type="bool"><span>Журнал отладки панели<small>Пишет события панели в файл bar-debug.log в папке мода и показывает на панели строку состояния: часы идут каждую секунду, пока панель жива. Также: /8 preset bardebug</small></span></div>
+            <div class="row static"><span>Проверить панель<small>Снимок окна панели и самопроверка страницы — в чат и в журнал. Также: /8 preset bartest</small></span>
                 <button class="small" id="btn-bartest">Проверить</button></div>
-            <div class="row static"><span>Пересоздать панель<small>То же, что скрыть и показать её. Также: /8 build barreset</small></span>
+            <div class="row static"><span>Пересоздать панель<small>То же, что скрыть и показать её. Также: /8 preset barreset</small></span>
                 <button class="small" id="btn-barreset">Пересоздать</button></div>
         </div>
         <div class="group help">

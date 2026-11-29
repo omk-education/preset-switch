@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * build-switcher — переключение пресетов танк / ДД для TERA Toolbox (patch 100.02 x64, Asura).
+ * preset-switch — переключение пресетов танк / ДД для TERA Toolbox (patch 100.02 x64, Asura).
  *
  * Что переключается:
  *   1. Символы (glyphs)            — C_CREST_APPLY_LIST / C_CREST_APPLY (структуры известны)
@@ -23,7 +23,7 @@ const DEBUG_INCOMING = /CREST|_EP_|EPPERK|POLISHING/;
 
 const I18N = require('./ui/i18n.js');
 
-module.exports = function BuildSwitcher(mod) {
+module.exports = function PresetSwitch(mod) {
     const command = mod.command;
 
     // ------------------------------------------------------------------ состояние
@@ -345,7 +345,7 @@ module.exports = function BuildSwitcher(mod) {
             let text;
             if (!gDiff.length) text = T('{part}: уже', { part: label(g) });
             else if (!gLeft.length) text = T('{part}: ок ({n})', { part: label(g), n: gDiff.length - gMissing.length });
-            else text = T('{part}: сервер не надел {items}', { part: label(g), items: names(gLeft) }) + (ok ? '' : T(' — включите /8 build debug, переоденьтесь вручную и пришлите лог'));
+            else text = T('{part}: сервер не надел {items}', { part: label(g), items: names(gLeft) }) + (ok ? '' : T(' — включите /8 preset debug, переоденьтесь вручную и пришлите лог'));
             if (gMissing.length) text += T('; нет в сумке: {items}', { items: names(gMissing) });
             if (gLeft.length || gMissing.length) warn = true;
             return text;
@@ -661,7 +661,7 @@ module.exports = function BuildSwitcher(mod) {
     }
 
     function saveBuild(name) {
-        if (!name) { msg(T('Укажите имя: build save tank')); return null; }
+        if (!name) { msg(T('Укажите имя: preset save tank')); return null; }
         const c = charData(true);
         if (!c) { msg(T('Персонаж не определён — зайдите в игру.')); return null; }
 
@@ -718,13 +718,13 @@ module.exports = function BuildSwitcher(mod) {
         // Окна управления может не быть на экране: тогда отказ с панели или клавиши пишем в чат
         const say = text => { if (source === 'chat' || S().chatReports || ((source === 'hotkey' || source === 'bar') && !gui.managerOpen())) msg(text); };
         const deny = text => { say(text); setReport(text, 'error'); };
-        if (!S().enabled) return deny(T('Мод выключен (build on).'));
+        if (!S().enabled) return deny(T('Мод выключен (preset on).'));
         // Страховка: если прошлое переключение по какой-то причине не завершилось, через 30 секунд снимаем блокировку
         if (busy && Date.now() - busySince > 30000) { mod.warn(`busy flag was stuck for ${Date.now() - busySince} ms, reset`); busy = false; }
         if (busy) return deny(T('Подождите, переключение уже идёт.'));
         const b = getBuild(name);
-        if (!b) return deny(T('Пресет «{name}» не найден. Сохраните: build save {name}', { name }));
-        if (b.unsaved) return deny(T('Общий пресет «{name}» ещё не сохранён для этого персонажа: настройте всё в игре и нажмите «Перезаписать текущим» (или /8 build save {name}).', { name }));
+        if (!b) return deny(T('Пресет «{name}» не найден. Сохраните: preset save {name}', { name }));
+        if (b.unsaved) return deny(T('Общий пресет «{name}» ещё не сохранён для этого персонажа: настройте всё в игре и нажмите «Перезаписать текущим» (или /8 preset save {name}).', { name }));
         if (S().blockInCombat && mod.game.me.inCombat) return deny(T('В бою переключать нельзя.'));
         if (mod.game.me.alive === false) return deny(T('Персонаж мёртв.'));
         const win = openWindow();
@@ -757,7 +757,7 @@ module.exports = function BuildSwitcher(mod) {
                 }
             }
 
-            // 2. Символы (можно отключить для пресета: build glyphs <имя> off)
+            // 2. Символы (можно отключить для пресета: preset glyphs <имя> off)
             if (b.crests && partOn(b, 'crests')) {
                 if (!st.crestsKnown) report.push(T('символы: состояние неизвестно (откройте окно умений)'));
                 else if (sameSet(enabledCrests(), b.crests)) report.push(T('символы: уже'));
@@ -1142,7 +1142,7 @@ module.exports = function BuildSwitcher(mod) {
             const me = charName();
             if (!me) return { ok: false, text: T('Персонаж не определён — зайдите в игру.') };
             const p = transfer.plain(data.preset) ? data.preset : null;
-            if (!p) return { ok: false, text: T('Это не файл пресетов Build Switcher.') };
+            if (!p) return { ok: false, text: T('Это не файл пресетов Preset Switch.') };
             const b = Object.assign(transfer.cleanSnapshot(p.data), transfer.cleanCommon(p, { keepHotkey: false }));
             const notes = [];
             // Экипировка, костюмы и помощник привязаны к предметам конкретного персонажа
@@ -1278,9 +1278,9 @@ module.exports = function BuildSwitcher(mod) {
     }
 
     function help() {
-        msg(T('build save <имя> — сохранить текущие экипировку, символы, таланты и улучшения'));
-        msg(T('build <имя> — переключиться (также: {list})', { list: S().shortcuts.join(', ') }));
-        msg(T('build list | show <имя> | copy <имя> [новое] | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | backup | export <имя> | import <файл> | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off'));
+        msg(T('preset save <имя> — сохранить текущие экипировку, символы, таланты и улучшения'));
+        msg(T('preset <имя> — переключиться (также: {list})', { list: S().shortcuts.join(', ') }));
+        msg(T('preset list | show <имя> | copy <имя> [новое] | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | backup | export <имя> | import <файл> | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off'));
     }
 
     // ------------------------------------------------------------------ команды
@@ -1307,18 +1307,18 @@ module.exports = function BuildSwitcher(mod) {
             case 'lock': case 'закрепить': msg(T(gui.toggleLock() ? 'Панель кнопок закреплена: перетаскивание отключено.' : 'Панель кнопок откреплена: её можно перетаскивать.')); break;
             case 'lang': case 'language': case 'язык': {
                 const lang = (args[0] || '').toLowerCase();
-                if (!I18N.LANGUAGES[lang]) { msg(T('Пример: build lang en (языки: {list})', { list: Object.keys(I18N.LANGUAGES).join(', ') })); break; }
+                if (!I18N.LANGUAGES[lang]) { msg(T('Пример: preset lang en (языки: {list})', { list: Object.keys(I18N.LANGUAGES).join(', ') })); break; }
                 S().language = lang;
                 save(); changed();
                 msg(T('Язык интерфейса: {lang}.', { lang: I18N.LANGUAGES[lang] }));
                 break;
             }
             case 'part': {
-                // build part <имя> <equip|talents|crests|polish> on|off
+                // preset part <имя> <equip|talents|crests|polish> on|off
                 const b = getBuild(args[0]);
                 const map = { equip: 'equip', экип: 'equip', costume: 'costume', костюмы: 'costume', servant: 'servant', pet: 'servant', помощник: 'servant', cards: 'cards', карты: 'cards', talents: 'talents', таланты: 'talents', crests: 'crests', glyphs: 'crests', символы: 'crests', polish: 'polish', улучшения: 'polish' };
                 const part = map[(args[1] || '').toLowerCase()];
-                if (!b || !part) { msg(T('Пример: build part tank equip off (части: equip, costume, servant, cards, talents, crests, polish)')); break; }
+                if (!b || !part) { msg(T('Пример: preset part tank equip off (части: equip, costume, servant, cards, talents, crests, polish)')); break; }
                 core.updateBuild(args[0], { parts: { [part]: (args[2] || '').toLowerCase() !== 'off' } });
                 msg(T('«{name}»: {part} {state}.', { name: args[0], part, state: T(partOn(b, part) ? 'вкл' : 'выкл') }));
                 break;
@@ -1331,9 +1331,9 @@ module.exports = function BuildSwitcher(mod) {
                 break;
             }
             case 'debug': toggleDebug(); break;
-            // Копия пресета: build copy <имя> [новое имя]
+            // Копия пресета: preset copy <имя> [новое имя]
             case 'copy': {
-                if (!args[0]) { msg(T('Пример: build copy dd dd-boss')); break; }
+                if (!args[0]) { msg(T('Пример: preset copy dd dd-boss')); break; }
                 const r = core.copyBuild(args[0], args[1] || null);
                 msg(r.error || T('Создана копия «{name}». Поменяйте в ней что нужно.', { name: r.name }));
                 if (!r.error) gui.registerHotkeys();
@@ -1343,14 +1343,14 @@ module.exports = function BuildSwitcher(mod) {
             case 'backup': msg(core.writeExport(path.join(BACKUP_DIR, transfer.fileName('backup')), core.exportBackup())); break;
             case 'export': {
                 const data = args[0] && core.exportPreset(args[0]);
-                if (!data) { msg(T('Пример: build export tank (пресет должен быть сохранён для этого персонажа)')); break; }
+                if (!data) { msg(T('Пример: preset export tank (пресет должен быть сохранён для этого персонажа)')); break; }
                 msg(core.writeExport(path.join(BACKUP_DIR, transfer.fileName('preset', args[0])), data));
                 break;
             }
-            // Загрузка: build import <файл> — имя файла в папке backups или полный путь
+            // Загрузка: preset import <файл> — имя файла в папке backups или полный путь
             case 'import': {
                 const f = args.join(' ').trim().replace(/^"|"$/g, '');
-                if (!f) { msg(T('Пример: build import presets-backup_2026-11-29_12-00.json (файл из папки {dir} или полный путь)', { dir: BACKUP_DIR })); break; }
+                if (!f) { msg(T('Пример: preset import presets-backup_2026-11-29_12-00.json (файл из папки {dir} или полный путь)', { dir: BACKUP_DIR })); break; }
                 const r = core.importFile(path.isAbsolute(f) ? f : path.join(BACKUP_DIR, f));
                 msg(r.text);
                 if (r.ok) gui.registerHotkeys();
@@ -1361,7 +1361,7 @@ module.exports = function BuildSwitcher(mod) {
                 const v = (args[0] || '').toLowerCase();
                 const on = v === 'on' ? true : v === 'off' ? false : !S().gui.barDebug;
                 const file = gui.setBarDebug(on);
-                msg(on ? T('Отладка панели включена. Журнал: {file}. На панели появилась строка состояния: часы в ней идут каждую секунду. Когда панель зависнет, наберите /8 build bartest и пришлите файл журнала.', { file })
+                msg(on ? T('Отладка панели включена. Журнал: {file}. На панели появилась строка состояния: часы в ней идут каждую секунду. Когда панель зависнет, наберите /8 preset bartest и пришлите файл журнала.', { file })
                     : T('Отладка панели выключена. Журнал остался: {file}', { file }));
                 break;
             }
@@ -1377,10 +1377,10 @@ module.exports = function BuildSwitcher(mod) {
         }
     };
 
-    command.add(['build', 'preset', 'билд', 'пресет'], handler);
+    command.add(['preset', 'пресет', 'build', 'билд'], handler);
     for (const shortcut of S().shortcuts || []) {
         try { command.add(shortcut, () => applyBuild(shortcut)); }
-        catch (e) { mod.warn(T('Команда {cmd} уже занята другим модом — используйте "build {cmd}".', { cmd: shortcut })); }
+        catch (e) { mod.warn(T('Команда {cmd} уже занята другим модом — используйте "preset {cmd}".', { cmd: shortcut })); }
     }
 
     // ------------------------------------------------------------------ hot-reload
