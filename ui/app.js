@@ -421,9 +421,11 @@ function renderSettings(s) {
     const o = s.options;
     // Включённый пресет настраивается независимо от обычной кнопки
     const actBg = o.activeButtonBg !== false, actBd = o.activeButtonBorder !== false;
-    const dep = { 'gui.buttonBgColor': o.buttonBg, 'gui.buttonBgOpacity': o.buttonBg, 'gui.buttonBorder': o.buttonBg,
-        'gui.borderColor': o.buttonBg && o.buttonBorder, 'gui.borderWidth': o.buttonBg && o.buttonBorder,
-        'gui.activeBgColor': actBg, 'gui.activeBgOpacity': actBg, 'gui.activeBorderWidth': actBd };
+    // Фон, рамка и свечение независимы: выключенное скрывает только свои цвет и размеры
+    const dep = { 'gui.buttonBgColor': o.buttonBg, 'gui.buttonBgOpacity': o.buttonBg,
+        'gui.borderColor': o.buttonBorder, 'gui.borderWidth': o.buttonBorder, 'gui.glowColor': o.normalGlow !== 'off',
+        'gui.activeBgColor': actBg, 'gui.activeBgOpacity': actBg, 'gui.activeBorderColor': actBd, 'gui.activeBorderWidth': actBd,
+        'gui.activeGlowColor': o.activeGlow !== false };
     for (const [k, on] of Object.entries(dep)) {
         const row = document.querySelector(`.row[data-key="${k}"]`);
         if (row) row.classList.toggle('hidden', on === false);
@@ -447,10 +449,11 @@ $('btn-import2').addEventListener('click', () => send('importFile'));
 $('btn-barreset').addEventListener('click', () => send('barReset'));
 for (const nav of document.querySelectorAll('#side .nav')) nav.addEventListener('click', () => setView(nav.dataset.view));
 // Вернуть вид кнопок по умолчанию
-const LOOK_DEFAULTS = { 'gui.iconSize': 56, 'gui.iconPadding': -1, 'gui.iconShadow': true, 'gui.glow': true, 'gui.radius': 10, 'gui.labels': true, 'gui.layout': 'row', 'gui.iconColor': '', 'gui.buttonBg': true,
+const LOOK_DEFAULTS = { 'gui.iconSize': 56, 'gui.iconPadding': -1, 'gui.iconShadow': true, 'gui.radius': 10, 'gui.labels': true, 'gui.layout': 'row', 'gui.iconColor': '', 'gui.buttonBg': true,
     'gui.buttonBgColor': '', 'gui.buttonBgOpacity': 100, 'gui.buttonBorder': true, 'gui.borderColor': '', 'gui.borderWidth': 1,
     'gui.activeIconColor': '', 'gui.activeBgColor': '', 'gui.activeBorderColor': '',
-    'gui.activeButtonBg': true, 'gui.activeBgOpacity': 100, 'gui.activeButtonBorder': true, 'gui.activeBorderWidth': 1 };
+    'gui.activeButtonBg': true, 'gui.activeBgOpacity': 100, 'gui.activeButtonBorder': true, 'gui.activeBorderWidth': 1,
+    'gui.normalGlow': 'hover', 'gui.glowColor': '', 'gui.activeGlow': true, 'gui.activeGlowColor': '' };
 $('btn-reset-look').replaceWith((() => {
     const b = confirmButton(tr('Вернуть вид по умолчанию'), tr('Точно вернуть?'), '', () => { for (const [k, v] of Object.entries(LOOK_DEFAULTS)) setOpt(k, v); });
     b.id = 'btn-reset-look';

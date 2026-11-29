@@ -288,7 +288,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .cbtn span { font-size: 11px; color: var(--muted); max-width: calc(var(--isz, 56px) + 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar .cbtn.active .big, .cbtn.active .big {
     background: radial-gradient(circle at 50% 35%, rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a, 1)), rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a2, .75)));
-    border-style: solid; border-color: var(--act-bd, var(--gold)); border-width: var(--act-bdw, 1px); box-shadow: 0 0 9px rgba(var(--act-bd-rgb, var(--gold-rgb)), .55);
+    border-style: solid; border-color: var(--act-bd, var(--gold)); border-width: var(--act-bdw, 1px);
 }
 .cbtn.active span { color: var(--act-bd, var(--gold)); }
 .cbtn.blocked .big { opacity: .5; cursor: not-allowed; }
@@ -311,15 +311,13 @@ body.busy .big { cursor: progress; }
 body.busy .now-value, body.busy .cbtn .big { animation: pulse 1s infinite; }
 
 /* ---------- без фона и прозрачное окно ---------- */
-.bar.no-bg .big { background: transparent; border-color: transparent; box-shadow: none; }
+.bar.no-bg .big { background: transparent; box-shadow: none; }
 /* Тень иконки (настройка «Тень иконки»): --ish — тень, без неё — нейтральный фильтр */
 .bar { --ish: drop-shadow(0 0 0 transparent); }
 .bar.shadow { --ish: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
 .bar.shadow.no-bg { --ish: drop-shadow(0 1px 2px rgba(0,0,0,.85)) drop-shadow(0 0 1px rgba(0,0,0,.6)); }
 .bar .big .ico { filter: var(--ish); }
 .bar.no-bg .big .ico { width: 84%; height: 84%; }
-.bar.no-bg .cbtn:hover .big .ico { filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), .9)) var(--ish); }
-.bar.act-no-bg .cbtn.active .big .ico { filter: drop-shadow(0 0 6px rgba(var(--act-bd-rgb, var(--gold-rgb)), .95)) var(--ish); }
 .bar.no-bg .cbtn span { text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 html { background: transparent; }
 body.transparent { background: transparent; }
@@ -374,8 +372,7 @@ button.chip:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 .bar-dbg { width: 0; min-width: 100%; box-sizing: border-box; font: 10px/1.3 Consolas, monospace; color: #9fe870; background: rgba(0,0,0,.75); padding: 1px 6px; white-space: nowrap; overflow: hidden; max-width: 100%; }
 
 /* ---------- свечение выключено (настройка «Свечение») ---------- */
-.bar:not(.glow) .cbtn.active .big, .bar:not(.glow) .big:hover:not(:disabled) { box-shadow: none; }
-.bar:not(.glow).no-bg .cbtn:hover .big .ico, .bar:not(.glow).act-no-bg .cbtn.active .big .ico { filter: var(--ish); }
+
 
 /* ---------- перенос пресетов ---------- */
 .new #btn-import { flex: none; }
@@ -393,8 +390,20 @@ button.chip:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 }
 
 /* ---------- включённый пресет без фона или без рамки (независимо от обычной кнопки) ---------- */
-.bar.act-no-bg .cbtn.active .big { background: transparent; box-shadow: none; }
+.bar.act-no-bg .cbtn.active .big { background: transparent; }
 .bar.act-no-border .cbtn.active .big { border-color: transparent; }
 .seg { flex: none; }
 .seg button { white-space: nowrap; }
 .row.stack > .seg { margin-left: auto; }
+
+/* ---------- свечение панели: у обычных кнопок (нет / при наведении / всегда) и у включённого пресета — отдельно ----------
+   Кнопка с фоном или рамкой светится ореолом вокруг плитки, «голая» иконка (без фона и рамки) — сама. */
+.bar .cbtn .big, .bar .cbtn .big:hover:not(:disabled) { box-shadow: none; }
+.bar.glow-hover:not(.bare) .cbtn:not(.active) .big:hover:not(:disabled),
+.bar.glow-always:not(.bare) .cbtn:not(.active) .big,
+.bar.glow-always:not(.bare) .cbtn:not(.active) .big:hover:not(:disabled) { box-shadow: 0 0 11px rgba(var(--glow-rgb, var(--accent-rgb)), .7); }
+.bar.glow-hover.bare .cbtn:not(.active):hover .big .ico,
+.bar.glow-always.bare .cbtn:not(.active) .big .ico { filter: drop-shadow(0 0 5px rgba(var(--glow-rgb, var(--accent-rgb)), .9)) var(--ish); }
+.bar.act-glow:not(.act-bare) .cbtn.active .big,
+.bar.act-glow:not(.act-bare) .cbtn.active .big:hover:not(:disabled) { box-shadow: 0 0 9px rgba(var(--act-glow-rgb, var(--gold-rgb)), .6); }
+.bar.act-glow.act-bare .cbtn.active .big .ico { filter: drop-shadow(0 0 6px rgba(var(--act-glow-rgb, var(--gold-rgb)), .95)) var(--ish); }

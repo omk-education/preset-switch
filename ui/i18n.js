@@ -128,8 +128,6 @@ DICT.en = {
     'Language': 'Язык',
     ' мс': ' ms', ' с': ' s',
     'Размер кнопок': 'Button size',
-    'Фон кнопок': 'Button background',
-    'Плитка под иконкой. Без неё остаются только иконки': 'Tile behind the icon. Without it, only icons remain',
     'Подписи под кнопками': 'Labels under buttons',
     'Расположение': 'Layout',
     'В строку': 'Row',
@@ -242,6 +240,14 @@ DICT.en = {
     'Все пресеты скрыты с панели': 'All presets are hidden from the bar',
     // ---------------------------------------------------------------- 5.0.2: замечания после проверки
     'preset <имя> — включить пресет': 'preset <name>: activate a preset',
+    'Плитка под иконкой': 'Tile behind the icon',
+    'Ореол вокруг кнопки. Без фона и рамки светится сама иконка': 'A halo around the button. Without background and border the icon itself glows',
+    'Цвет свечения': 'Glow color',
+    'Радуга — золотой цвет темы': 'Rainbow: the theme gold',
+    'Цвет темы': 'Theme color',
+    'Нет': 'Off',
+    'При наведении': 'On hover',
+    'Всегда': 'Always',
     'Настраивается отдельно от обычной кнопки: например, обычные без фона, а включённый пресет — на плитке': 'Set separately from normal buttons: for example, bare normal buttons and the active preset on a tile',
     'символы: пропущены — пресет не подходит этому персонажу ({n} из {total} символов ему неизвестны). Настройте символы и нажмите «Перезаписать текущим»': 'glyphs: skipped, the preset does not fit this character ({n} of {total} glyphs are unknown to it). Set up glyphs and press "Overwrite with current"',
     '{id} (нет у персонажа)': '{id} (not available to this character)',
@@ -312,7 +318,6 @@ DICT.en = {
 
     // ---------------------------------------------------------------- 4.7.1: свечение
     'Свечение': 'Glow',
-    'Ореол вокруг включённого пресета и кнопки под курсором. Без него включённый пресет виден по рамке и цветам': 'Halo around the active preset and the button under the cursor. Without it the active preset is shown by its border and colors',
 
     // ---------------------------------------------------------------- 4.7: тень иконки, отладка панели
     'preset list | show <имя> | copy <имя> [новое] | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | backup | export <имя> | import <файл> | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off': 'preset list | show <name> | copy <name> [new] | del <name> | part <name> equip|costume|servant|cards|talents|crests|polish on|off | backup | export <name> | import <file> | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off',
@@ -353,8 +358,6 @@ DICT.en = {
     'Толщина рамки': 'Border width',
     'Включённый пресет': 'Active preset',
     'Радуга — как у обычной кнопки': 'Rainbow: same as a normal button',
-    'Цвет рамки и свечения': 'Border and glow color',
-    'Радуга — золотой цвет темы. Без фона светится сама иконка': 'Rainbow: the theme gold. Without a background the icon itself glows',
     'Это окно, тема оформления и язык интерфейса.': 'This window, the color theme and the interface language.',
     'Как мод переключает пресеты.': 'How the mod switches presets.',
     'Сообщения о результате переключения.': 'Messages about switching results.',

@@ -91,7 +91,14 @@ function applyBarLook(box, o) {
     box.classList.toggle('no-bg', o.buttonBg === false);
     box.classList.toggle('no-border', o.buttonBorder === false);
     box.classList.toggle('shadow', o.iconShadow !== false);
-    box.classList.toggle('glow', o.glow !== false);
+    // Свечение: обычные кнопки — нет / при наведении / всегда, включённый пресет — вкл/выкл; цвета свои
+    const ng = ['off', 'hover', 'always'].includes(o.normalGlow) ? o.normalGlow : 'hover';
+    for (const m of ['off', 'hover', 'always']) box.classList.toggle(`glow-${m}`, ng === m);
+    box.classList.toggle('act-glow', o.activeGlow !== false);
+    box.classList.toggle('bare', o.buttonBg === false && o.buttonBorder === false);
+    box.classList.toggle('act-bare', o.activeButtonBg === false && o.activeButtonBorder === false);
+    set('--glow-rgb', hexRgb(o.glowColor) || '');
+    set('--act-glow-rgb', hexRgb(o.activeGlowColor) || '');
     set('--isz', `${o.iconSize || 56}px`);
     const rgb = hexRgb(o.buttonBgColor) || getComputedStyle(document.body).getPropertyValue('--tile-theme-rgb').trim();
     const a = (o.buttonBgOpacity === undefined ? 100 : o.buttonBgOpacity) / 100;
@@ -103,7 +110,6 @@ function applyBarLook(box, o) {
     set('--act-rgb', hexRgb(o.activeBgColor) || themeRgb);
     set('--bd', o.borderColor || '');
     set('--act-bd', o.activeBorderColor || '');
-    set('--act-bd-rgb', hexRgb(o.activeBorderColor) || '');
     box.classList.toggle('act-no-bg', o.activeButtonBg === false);
     box.classList.toggle('act-no-border', o.activeButtonBorder === false);
     const aa = (o.activeBgOpacity === undefined || o.activeBgOpacity < 0 ? 100 : o.activeBgOpacity) / 100;

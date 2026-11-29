@@ -121,7 +121,7 @@ The manager window saves and opens files through the usual file dialog ("Documen
 | Section | What you can set |
 |---|---|
 | Button bar | show on login, always on top, keep the game focused, hide when the game is inactive, lock, transparent bar, opacity and idle opacity |
-| Button look | size, icon padding, glow, icon shadow, corner radius, labels, row or column; for a normal button: icon color, background (on/off, color, opacity), border (on/off, color, width); the same set for the active preset, independent of normal buttons (for example, bare normal buttons and the active one on a tile). A live bar preview is on the page |
+| Button look | size, icon padding, icon shadow, corner radius, labels, row or column; for a normal button: icon color, background (on/off, color, opacity), border (on/off, color, width), glow (off, on hover, always) and its color; the same set with its own glow for the active preset, independent of normal buttons. Background, border and glow do not depend on each other. A live bar preview is on the page |
 | Interface | open on login, always on top, scale, theme (TERA, Graphite, Crimson, Emerald, Light), language |
 | Switching | block in combat, behavior with an open interaction window, delay between packets, servant summon on login, hotkeys |
 | Notifications | how long to show the result, copy it to chat, confirm delete and overwrite |

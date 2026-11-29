@@ -161,7 +161,7 @@ function syncInv() {
 function wear(map) { Object.assign(server.equip, map); syncInv(); }
 game.initialize = n => { if (n === 'contract') game.contract = contract; if (n === 'inventory') game.inventory = inventory; };
 const commands = new Map();
-let settings = migrate(null, 2);
+let settings = migrate(null, 3);
 const mod = {
     get settings() { return settings; }, set settings(v) { settings = v; },
     saveSettings() {}, majorPatchVersion: 100, dispatch, game,
@@ -654,9 +654,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     fromBar('inputStuck'); await tick(20);
     G2.hideFocus = true; G2.applyBarVisibility(); G2.hideFocus = false; G2.applyBarVisibility();
     assert(BAR().visible === true, 'bar shown again after focus loss');
-    H.emit('setting', 'gui.glow', false); await tick(30);
-    assert(lastBar().options.glow === false, 'glow off');
-    H.emit('setting', 'gui.glow', true); await tick(30);
+    // свечение и рамка: у обычных кнопок и у включённого пресета отдельно, рамка не зависит от фона
+    H.emit('setting', 'gui.normalGlow', 'always'); H.emit('setting', 'gui.glowColor', '#ff0000'); H.emit('setting', 'gui.activeGlow', false); H.emit('setting', 'gui.activeGlowColor', '#00ff00');
+    H.emit('setting', 'gui.normalGlow', 'bogus'); H.emit('setting', 'gui.buttonBorder', true); H.emit('setting', 'gui.buttonBg', false); H.emit('setting', 'gui.borderWidth', 3); await tick(30);
+    let go = lastBar().options;
+    assert(go.normalGlow === 'always' && go.glowColor === '#ff0000' && go.activeGlow === false && go.activeGlowColor === '#00ff00', 'glow settings separate for normal and active');
+    assert(go.buttonBg === false && go.buttonBorder === true && go.borderWidth === 3, 'border settings stay with background off');
+    for (const [k, v] of [['normalGlow', 'hover'], ['glowColor', ''], ['activeGlow', true], ['activeGlowColor', ''], ['buttonBg', true], ['borderWidth', 1]]) H.emit('setting', 'gui.' + k, v);
+    await tick(30);
     // ---- команды чата по именам пресетов, регистр, защита при применении чужого пресета
     const KB0 = () => settings.characters['Крушитель'].builds;
     // Пресет включается только через /8 preset <имя> (регистр не важен); отдельных команд по именам нет
@@ -795,13 +800,18 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     game.emit('leave_game'); await tick(30);
     assert(global.__shortcuts.size === 0, 'hotkeys released on leave_game');
     // Миграция: любой несовпадающий номер — сохранённое поверх значений по умолчанию, старые ключи отбрасываются
-    const mg = migrate(15, 2, { panel: {}, delay: 700, gui: { compact: true, theme: 'graphite', size: [700, 900] }, characters: { X: { builds: { t: { icon: 'shield' } } } }, shared: { builds: { s: {} } }, learned: { epPages: { 0: { off: 4, hex: '00' } } } });
+    const mg = migrate(15, 3, { panel: {}, delay: 700, gui: { compact: true, theme: 'graphite', size: [700, 900] }, characters: { X: { builds: { t: { icon: 'shield' } } } }, shared: { builds: { s: {} } }, learned: { epPages: { 0: { off: 4, hex: '00' } } } });
     assert(!('panel' in mg) && !('compact' in mg.gui) && mg.gui.theme === 'graphite' && mg.gui.size[0] === 700 && mg.gui.radius === 10 && mg.delay === 700 && mg.characters.X.builds.t.icon === 'shield' && mg.shared.builds.s && mg.learned.epPages[0].hex === '00' && mg.learned.polish && mg.language === 'ru', 'migration keeps presets and settings, drops legacy keys');
     // Версия 2: «как у обычной» у включённого пресета заменяется значениями обычной кнопки
     const m2 = migrate(1, 2, { gui: { buttonBg: false, buttonBgColor: '#000000', buttonBgOpacity: 60, borderWidth: 2, iconColor: '#ffffff', activeButtonBg: 'on', activeButtonBorder: 'same', activeBgOpacity: -1, activeBorderWidth: 0, activeBgColor: '', activeIconColor: '' } });
     assert(m2.gui.activeButtonBg === true && m2.gui.activeButtonBorder === false && m2.gui.activeBgOpacity === 60 && m2.gui.activeBorderWidth === 2 && m2.gui.activeBgColor === '#000000' && m2.gui.activeIconColor === '#ffffff', 'migration v2 keeps the active preset look');
     const m2b = migrate(1, 2, { gui: { activeButtonBg: 'same', activeButtonBorder: 'off' } });
     assert(m2b.gui.activeButtonBg === true && m2b.gui.activeButtonBorder === false && m2b.gui.activeBgOpacity === 100 && m2b.gui.activeBorderWidth === 1, 'migration v2 defaults');
+    // Версия 3: прежний общий переключатель свечения и цвет рамки = цвет свечения; без фона рамки не было
+    const m3 = migrate(2, 3, { gui: { glow: false, buttonBg: false, buttonBorder: true, activeBorderColor: '#4fb3ff' } });
+    assert(m3.gui.normalGlow === 'off' && m3.gui.activeGlow === false && m3.gui.activeGlowColor === '#4fb3ff' && m3.gui.buttonBorder === false && !('glow' in m3.gui), 'migration v3 keeps the look');
+    const m3b = migrate(1, 3, { gui: { activeButtonBg: 'same' } });
+    assert(m3b.gui.normalGlow === 'hover' && m3b.gui.activeGlow === true && m3b.gui.activeButtonBg === true, 'migration 1 -> 3');
     assert(migrate(null, 1).gui.barDebug === false && typeof migrate(null, 1).shared.builds === 'object', 'fresh defaults');
     // ---- смена канала как новое соединение: новый экземпляр мода забирает окна у старого
     game.emit('enter_game'); await tick(80);

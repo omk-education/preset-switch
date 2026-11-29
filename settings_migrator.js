@@ -47,7 +47,10 @@ const DefaultSettings = {
         radius: 10,           // скругление углов, px
         iconPadding: -1,
         iconShadow: true,     // тень под иконкой
-        glow: true,           // свечение включённого пресета и кнопки под курсором
+        normalGlow: 'hover',  // свечение обычных кнопок: 'off' | 'hover' (при наведении) | 'always'
+        glowColor: '',        // цвет свечения обычных кнопок ('' — цвет темы)
+        activeGlow: true,     // свечение включённого пресета
+        activeGlowColor: '',  // цвет свечения включённого пресета ('' — золотой цвет темы)
         barDebug: false,      // отладка панели: журнал bar-debug.log и строка состояния на панели      // отступ иконки от края кнопки, px (-1 — авто)
         iconColor: '',        // цвет иконок ('' — цвет пресета)
         activeIconColor: '',  // включённый пресет: цвет иконки ('' — как у обычной)
@@ -125,12 +128,24 @@ function toV2(g) {
     if (!g.activeIconColor) g.activeIconColor = g.iconColor || '';
 }
 
+// Версия 3: рамка обычной кнопки не зависит от фона; свечение и его цвет — отдельно у обычных кнопок
+// и у включённого пресета (раньше один переключатель и общий цвет с рамкой).
+function toV3(g) {
+    if (!plain(g)) return;
+    if (g.buttonBg === false) g.buttonBorder = false; // раньше без фона рамки не было — вид не меняется
+    if (g.normalGlow === undefined) g.normalGlow = g.glow === false ? 'off' : 'hover';
+    if (g.activeGlow === undefined) g.activeGlow = g.glow !== false;
+    if (g.activeGlowColor === undefined) g.activeGlowColor = g.activeBorderColor || '';
+    delete g.glow;
+}
+
 module.exports = function MigrateSettings(from_ver, to_ver, settings) {
     if (from_ver === undefined || from_ver === null)
         return overlay(DefaultSettings, settings || {});
     if (from_ver === to_ver)
         return settings;
     if (from_ver < 2 && settings) toV2(settings.gui);
+    if (from_ver < 3 && settings) toV3(settings.gui);
     const result = overlay(DefaultSettings, settings);
     // Пресеты и иконки — как есть (их проверяют мод и окно при использовании)
     if (plain(settings && settings.characters)) result.characters = clone(settings.characters);
