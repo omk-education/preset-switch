@@ -246,6 +246,8 @@ sheetBody.addEventListener('drop', e => { e.preventDefault(); sheetBody.classLis
 
 $('ed-close').addEventListener('click', closeEditor);
 $('ed-done').addEventListener('click', closeEditor);
+// Убрать горячую клавишу можно всегда, даже если горячие клавиши выключены или недоступны
+$('ed-hotkey-clear').addEventListener('click', () => editing && send('update', editing, { hotkey: '' }));
 // Копия: мод создаёт её и присылает openEditor с новым именем
 $('ed-copy').addEventListener('click', () => { if (!editing) return; const name = editing; closeEditor(); send('copy', name); });
 $('ed-export').addEventListener('click', () => editing && send('exportPreset', editing));
@@ -417,8 +419,12 @@ function renderSettings(s) {
     for (const row of document.querySelectorAll('#view-settings .row[data-key]')) if (row.update) row.update(optValue(row.dataset.key));
     // Фон, рамка и их цвета имеют смысл только при включённом фоне кнопок; цвет и толщина рамки — при включённой рамке
     const o = s.options;
-    const dep = { 'gui.buttonBgColor': o.buttonBg, 'gui.buttonBgOpacity': o.buttonBg, 'gui.buttonBorder': o.buttonBg, 'gui.activeBgColor': o.buttonBg,
-        'gui.borderColor': o.buttonBg && o.buttonBorder, 'gui.borderWidth': o.buttonBg && o.buttonBorder };
+    // Включённый пресет: фон есть, если он «Вкл» или «как у обычной» при включённом фоне; рамка — так же
+    const actBg = o.activeButtonBg === 'on' || (o.activeButtonBg !== 'off' && o.buttonBg);
+    const actBd = o.activeButtonBorder === 'on' || (o.activeButtonBorder !== 'off' && o.buttonBg && o.buttonBorder);
+    const dep = { 'gui.buttonBgColor': o.buttonBg, 'gui.buttonBgOpacity': o.buttonBg, 'gui.buttonBorder': o.buttonBg,
+        'gui.borderColor': o.buttonBg && o.buttonBorder, 'gui.borderWidth': o.buttonBg && o.buttonBorder,
+        'gui.activeBgColor': actBg, 'gui.activeBgOpacity': actBg, 'gui.activeBorderWidth': actBd };
     for (const [k, on] of Object.entries(dep)) {
         const row = document.querySelector(`.row[data-key="${k}"]`);
         if (row) row.classList.toggle('hidden', on === false);
@@ -426,7 +432,6 @@ function renderSettings(s) {
     if (view === 'look') renderLookPreview(s);
     const l = s.learned || {};
     $('learned-info').textContent = tr('страниц талантов: {ep}{ept}, опций улучшения: {polish}{pt}', { ep: l.epPages || 0, ept: l.epTemplate ? tr(' (+шаблон)') : '', polish: l.polish || 0, pt: l.polishTemplate ? tr(' (+шаблон)') : '' });
-    $('version').textContent = s.version ? `preset-switch ${s.version}` : '';
     const hkRow = document.querySelector('.row[data-key="hotkeysEnabled"]');
     if (hkRow) hkRow.classList.toggle('hidden', !s.hotkeysAvailable);
 }
@@ -445,7 +450,8 @@ for (const nav of document.querySelectorAll('#side .nav')) nav.addEventListener(
 // Вернуть вид кнопок по умолчанию
 const LOOK_DEFAULTS = { 'gui.iconSize': 56, 'gui.iconPadding': -1, 'gui.iconShadow': true, 'gui.glow': true, 'gui.radius': 10, 'gui.labels': true, 'gui.layout': 'row', 'gui.iconColor': '', 'gui.buttonBg': true,
     'gui.buttonBgColor': '', 'gui.buttonBgOpacity': 100, 'gui.buttonBorder': true, 'gui.borderColor': '', 'gui.borderWidth': 1,
-    'gui.activeIconColor': '', 'gui.activeBgColor': '', 'gui.activeBorderColor': '' };
+    'gui.activeIconColor': '', 'gui.activeBgColor': '', 'gui.activeBorderColor': '',
+    'gui.activeButtonBg': 'same', 'gui.activeBgOpacity': -1, 'gui.activeButtonBorder': 'same', 'gui.activeBorderWidth': 0 };
 $('btn-reset-look').replaceWith((() => {
     const b = confirmButton(tr('Вернуть вид по умолчанию'), tr('Точно вернуть?'), '', () => { for (const [k, v] of Object.entries(LOOK_DEFAULTS)) setOpt(k, v); });
     b.id = 'btn-reset-look';
@@ -453,6 +459,8 @@ $('btn-reset-look').replaceWith((() => {
 })());
 
 function setView(v) {
+    // Переход в другой раздел закрывает редактор (с сохранением нового имени)
+    if (editing) closeEditor();
     if (v !== view) $('view-settings').scrollTop = 0;
     view = v;
     if (state) render(state);
@@ -496,6 +504,7 @@ function render(s) {
     $('btn-pin').classList.toggle('on', !!o.managerOnTop);
     $('btn-bar').classList.toggle('on', !!s.barOpen);
     for (const nav of document.querySelectorAll('#side .nav')) nav.classList.toggle('on', nav.dataset.view === view);
+    $('version').textContent = s.version ? `Preset Switch ${s.version}` : '';
 
     $('view-main').classList.toggle('hidden', view !== 'main');
     $('view-settings').classList.toggle('hidden', view === 'main');

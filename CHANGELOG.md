@@ -13,8 +13,9 @@ Preset Switch — менеджер пресетов для TERA Toolbox (patch 1
 - Окно управления с боковым меню: карточки пресетов с отметками совпадения, редактор, настройки по разделам.
 - Горячие клавиши, пресеты для персонажа и общие, вызов помощника при входе в игру.
 - Копирование пресета, резервная копия всех пресетов, выгрузка и загрузка отдельных пресетов.
-- Настраиваемый вид кнопок (цвета, фон, рамка, свечение, тень, отступ, скругление), свои SVG-иконки, пять тем, русский и английский интерфейс.
-- Команды чата `/8 preset …` (также `пресет`, `build`, `билд`).
+- Настраиваемый вид кнопок (цвета, фон, рамка, свечение, тень, отступ, скругление) — отдельно для обычной кнопки и включённого пресета, свои SVG-иконки, пять тем, русский и английский интерфейс.
+- Команды чата `/8 preset …` (также `пресет`, `build`, `билд`); каждый пресет — своя команда (`/8 танк`), имена без учёта регистра.
+- Защита при применении пресета другого персонажа или класса: его символы и улучшения не выключают собственные.
 - Отладка: лог пакетов, журнал панели кнопок, самопроверка панели.
 - Автообновление через Toolbox, проверки и тесты в GitHub Actions.
 
@@ -27,8 +28,9 @@ Preset Switch is a preset manager for TERA Toolbox (patch 100.02, Asura).
 - Manager window with a side menu: preset cards with match marks, an editor, settings by section.
 - Hotkeys, character and shared presets, servant summon on login.
 - Preset copying, full backup, export and import of single presets.
-- Customizable buttons (colors, background, border, glow, shadow, padding, radius), custom SVG icons, five themes, Russian and English interface.
-- Chat commands `/8 preset …` (also `пресет`, `build`, `билд`).
+- Customizable buttons (colors, background, border, glow, shadow, padding, radius), separately for normal buttons and the active preset, custom SVG icons, five themes, Russian and English interface.
+- Chat commands `/8 preset …` (also `пресет`, `build`, `билд`); every preset is its own command (`/8 tank`), names are case-insensitive.
+- Protection when applying a preset from another character or class: its glyphs and advancements do not turn off the character's own.
 - Debugging: packet log, button bar log, bar self-check.
 - Auto-update through Toolbox, checks and tests in GitHub Actions.
 

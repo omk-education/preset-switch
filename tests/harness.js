@@ -176,8 +176,9 @@ const mod = {
     setInterval(cb, ms) { const t = setInterval(cb, ms / 20); timeouts.add(t); return t; },
     clearInterval(t) { clearInterval(t); timeouts.delete(t); },
     clientInterface: { hasFocus: async () => global.__focus },
-    command: { message: m => { chat.push(m); console.log('  [chat]', m); }, add(c, cb) { [].concat(c).forEach(x => commands.set(x, cb)); } }
+    command: { message: m => { chat.push(m); console.log('  [chat]', m); }, add(c, cb) { [].concat(c).forEach(x => { x = x.toLowerCase(); if (commands.has(x)) throw new Error('Command already registered: ' + x); commands.set(x, cb); }); }, remove(c) { [].concat(c).forEach(x => commands.delete(x.toLowerCase())); } }
 };
+commands.set('pet', () => 'other-mod'); // команда другого мода
 const instance = new PresetSwitch(mod);
 const run = (...args) => commands.get(args[0])(...args.slice(1));
 const tick = ms => new Promise(r => setTimeout(r, ms));
@@ -656,6 +657,39 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     H.emit('setting', 'gui.glow', false); await tick(30);
     assert(lastBar().options.glow === false, 'glow off');
     H.emit('setting', 'gui.glow', true); await tick(30);
+    // ---- команды чата по именам пресетов, регистр, защита при применении чужого пресета
+    const KB0 = () => settings.characters['Крушитель'].builds;
+    run('preset', 'copy', 'tank', 'Танк'); run('preset', 'copy', 'tank', 'pet'); await tick(30);
+    assert(commands.has('танк') && commands.get('pet')() === 'other-mod', 'preset name becomes a chat command, other mods untouched');
+    chat.length = 0; sentToServer.length = 0; commands.get('танк')(); await tick(300);
+    assert(settings.characters['Крушитель'].active === 'Танк', 'chat command by preset name applies it');
+    run('preset', 'TANK'); await tick(300);
+    assert(settings.characters['Крушитель'].active === 'tank', 'preset name is case-insensitive');
+    H.emit('rename', 'Танк', 'Tank2'); await tick(30);
+    assert(!commands.has('танк') && commands.has('tank2'), 'rename updates chat command');
+    H.emit('delete', 'Tank2'); H.emit('delete', 'pet'); await tick(30);
+    assert(!commands.has('tank2'), 'delete removes chat command');
+    // Символы чужого класса: не выключаем свои
+    const savedCrests = KB0().tank.crests;
+    KB0().dps.crests = [990001, 990002, 990003];
+    const polishSaved = KB0().dps.polish; KB0().dps.polish = { 1104: 991104 };
+    sendCrestInfo(); await tick(30);
+    chat.length = 0; sentToServer.length = 0;
+    run('preset', 'dps'); await tick(400);
+    const sentN = sentToServer.map(b => name(b.readUInt16LE(2)));
+    assert(!sentN.includes('C_CREST_APPLY_LIST') && !sentN.includes('C_CREST_APPLY') && !sentN.includes('C_RQ_SKILL_POLISHING_CHANGE_OPTION'), 'foreign glyphs/advancements are not applied: ' + sentN.join(','));
+    assert(/символы: пропущены/.test(last().report.text) && /нет у персонажа/.test(last().report.text), 'report explains skipped parts: ' + last().report.text);
+    KB0().dps.crests = savedCrests; KB0().dps.polish = polishSaved;
+    // горячую клавишу можно убрать, даже если горячие клавиши выключены
+    H.emit('setting', 'hotkeysEnabled', false); H.emit('update', 'tank', { hotkey: '' }); await tick(30);
+    assert(!KB0().tank.hotkey, 'hotkey cleared while hotkeys are disabled');
+    H.emit('update', 'tank', { hotkey: 'Ctrl+Alt+1' }); H.emit('setting', 'hotkeysEnabled', true); await tick(30);
+    // вид включённого пресета
+    H.emit('setting', 'gui.activeButtonBg', 'on'); H.emit('setting', 'gui.activeBgOpacity', 40); H.emit('setting', 'gui.activeButtonBorder', 'bogus'); H.emit('setting', 'gui.activeBorderWidth', 3); await tick(30);
+    const lo = lastBar().options;
+    assert(lo.activeButtonBg === 'on' && lo.activeBgOpacity === 40 && lo.activeButtonBorder === 'same' && lo.activeBorderWidth === 3, 'active button look options');
+    for (const [k, v] of [['activeButtonBg', 'same'], ['activeBgOpacity', -1], ['activeBorderWidth', 0]]) H.emit('setting', 'gui.' + k, v);
+    await tick(20);
     // ---- копирование пресета
     const KB = () => settings.characters['Крушитель'].builds;
     const MGR0 = MGR(); MGR0.webContents.sent.length = 0;
@@ -691,10 +725,10 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     r = inst0.importFile(pf);
     assert(r.ok && KB()['tank-2'] && KB()['tank-2'].equip && !KB()['tank-2'].hotkey, 'preset import on same character keeps gear');
     delete KB()['tank-2'];
-    const other = JSON.parse(fsx.readFileSync(pf, 'utf8')); other.character = 'Чужой'; other.class = 'warrior';
+    const other = JSON.parse(fsx.readFileSync(pf, 'utf8')); other.character = 'Чужой'; other.class = 'warrior'; game.me.class = 'brawler'; other.preset.data.crests = [1, 2]; other.preset.data.polish = { 1104: 17112002 };
     fsx.writeFileSync(pf, JSON.stringify(other));
     r = inst0.importFile(pf);
-    assert(r.ok && KB()['tank-2'] && !KB()['tank-2'].equip && !KB()['tank-2'].servants && /не перенесены/.test(r.text), 'preset from another character: no gear/servant: ' + r.text);
+    assert(r.ok && KB()['tank-2'] && !KB()['tank-2'].equip && !KB()['tank-2'].servants && !KB()['tank-2'].crests && !KB()['tank-2'].polish && /не перенесены/.test(r.text) && /другого класса/.test(r.text), 'preset from another character and class: no gear, servant, glyphs, advancements: ' + r.text);
     delete KB()['tank-2'];
     // враждебный файл
     const evil = { format: 'preset-switch', version: 1, kind: 'preset', character: 'Крушитель',

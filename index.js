@@ -43,6 +43,8 @@ module.exports = function PresetSwitch(mod) {
         polishKnown: false
     };
     let busy = false, busySince = 0;
+    const nameCmds = new Set();   // команды чата по именам пресетов (/8 танк), см. syncNameCommands
+    let nameCmdsReady = false;
     let debug = false;
     let sniffHook = null;
     let pendingEp = null;     // пакет C_LOAD_EP_PAGE от клиента, ждём ответа сервера
@@ -615,7 +617,12 @@ module.exports = function PresetSwitch(mod) {
             out.push({ name, scope: 'shared', common: b, data: char && b.perChar ? b.perChar[char] || null : null });
         return out;
     }
-    function entry(name) { return entries().find(e => e.name === name) || null; }
+    // Точное имя, иначе без учёта регистра («танк» найдёт «Танк»)
+    function entry(name) {
+        const all = entries();
+        const lower = String(name || '').toLowerCase();
+        return all.find(e => e.name === name) || all.find(e => e.name.toLowerCase() === lower) || null;
+    }
     // Пресет в «плоском» виде для чтения (для общего — общие поля + содержимое текущего персонажа)
     function resolve(e) {
         if (!e) return null;
@@ -727,6 +734,8 @@ module.exports = function PresetSwitch(mod) {
         // Страховка: если прошлое переключение по какой-то причине не завершилось, через 30 секунд снимаем блокировку
         if (busy && Date.now() - busySince > 30000) { mod.warn(`busy flag was stuck for ${Date.now() - busySince} ms, reset`); busy = false; }
         if (busy) return deny(T('Подождите, переключение уже идёт.'));
+        const e0 = entry(name);
+        if (e0) name = e0.name; // настоящее имя, если ввели в другом регистре
         const b = getBuild(name);
         if (!b) return deny(T('Пресет «{name}» не найден. Сохраните: preset save {name}', { name }));
         if (b.unsaved) return deny(T('Общий пресет «{name}» ещё не сохранён для этого персонажа: настройте всё в игре и нажмите «Перезаписать текущим» (или /8 preset save {name}).', { name }));
@@ -772,6 +781,12 @@ module.exports = function PresetSwitch(mod) {
                 } else {
                     const target = b.crests.filter(id => st.crests.has(id));
                     const unknown = b.crests.length - target.length;
+                    // Большая часть символов пресета этому персонажу неизвестна (пресет другого персонажа или класса):
+                    // применение выключило бы его собственные символы — пропускаем
+                    if (unknown && target.length < b.crests.length / 2) {
+                        report.push(T('символы: пропущены — пресет не подходит этому персонажу ({n} из {total} символов ему неизвестны). Настройте символы и нажмите «Перезаписать текущим»', { n: unknown, total: b.crests.length }));
+                        warn = true;
+                    } else {
                     const busyWindow = !!openWindow();
                     let listRejected = false;
 
@@ -801,6 +816,7 @@ module.exports = function PresetSwitch(mod) {
                     if (!ok) warn = true;
                     if (unknown) text += T(' ({n} не изучено)', { n: unknown });
                     report.push(text);
+                    }
                 }
             }
 
@@ -819,6 +835,8 @@ module.exports = function PresetSwitch(mod) {
                 for (const [g, id] of Object.entries(b.polish)) {
                     const group = +g;
                     if (st.polishKnown && st.polish.get(group) === id) { already++; continue; }
+                    // Опции нет у этого персонажа (пресет другого класса) — не трогаем
+                    if (st.polishKnown && st.polishGroupOf.size && st.polishGroupOf.get(id) !== group) { failed.push(T('{id} (нет у персонажа)', { id })); continue; }
                     const pkt = polishPacketFor(group, id);
                     if (!pkt) { failed.push(T('{id} (пакет неизвестен)', { id })); continue; }
                     const reply = waitFor('S_RP_SKILL_POLISHING_CHANGE_OPTION', 'raw', 2500);
@@ -1156,7 +1174,11 @@ module.exports = function PresetSwitch(mod) {
                 notes.push(T('экипировка, костюмы и помощник другого персонажа не перенесены — сохраните их через «Перезаписать текущим»'));
             }
             const myClass = mod.game.me && mod.game.me.class;
-            if (data.class && myClass && data.class !== myClass) notes.push(T('пресет сделан для другого класса ({cls}): символы и улучшения могут не подойти', { cls: String(data.class).slice(0, 30) }));
+            if (data.class && myClass && data.class !== myClass && (b.crests || b.polish)) {
+                // Символы и опции улучшения у каждого класса свои — применять их нельзя
+                delete b.crests; delete b.polish;
+                notes.push(T('пресет сделан для другого класса ({cls}): символы и улучшения не перенесены', { cls: String(data.class).slice(0, 30) }));
+            }
             const name = transfer.uniqueName(p.name, n => nameTaken(n, 'char'));
             if (!name) return { ok: false, text: T('Не удалось подобрать свободное имя.') };
             if (!chars[me]) chars[me] = { builds: {} };
@@ -1216,7 +1238,7 @@ module.exports = function PresetSwitch(mod) {
     };
 
     const gui = new (require('./lib/gui'))(core);
-    function changed() { gui.changed(); }
+    function changed() { gui.changed(); syncNameCommands(); }
     function openGui() { gui.openManager(); }
 
     // ------------------------------------------------------------------ имена (из датацентра, если доступно)
@@ -1284,7 +1306,7 @@ module.exports = function PresetSwitch(mod) {
 
     function help() {
         msg(T('preset save <имя> — сохранить текущие экипировку, символы, таланты и улучшения'));
-        msg(T('preset <имя> — переключиться (также: {list})', { list: S().shortcuts.join(', ') }));
+        msg(T('preset <имя> или просто <имя> — переключиться (также: {list})', { list: S().shortcuts.join(', ') }));
         msg(T('preset list | show <имя> | copy <имя> [новое] | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | backup | export <имя> | import <файл> | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off'));
     }
 
@@ -1383,10 +1405,33 @@ module.exports = function PresetSwitch(mod) {
     };
 
     command.add(['preset', 'пресет', 'build', 'билд'], handler);
+    const RESERVED = new Set(['preset', 'пресет', 'build', 'билд']);
+    const shortcutSet = new Set();
     for (const shortcut of S().shortcuts || []) {
-        try { command.add(shortcut, () => applyBuild(shortcut)); }
+        try { command.add(shortcut, () => applyBuild(shortcut)); shortcutSet.add(String(shortcut).toLowerCase()); }
         catch (e) { mod.warn(T('Команда {cmd} уже занята другим модом — используйте "preset {cmd}".', { cmd: shortcut })); }
     }
+
+    // Каждый пресет — своя команда чата: /8 танк, /8 рыбак. Команды других модов не перехватываются:
+    // если имя уже занято, пресет включается только через /8 preset <имя>.
+    function syncNameCommands() {
+        if (!nameCmdsReady) return;
+        const want = new Set();
+        for (const e of entries()) {
+            const n = e.name.toLowerCase();
+            if (!RESERVED.has(n) && !shortcutSet.has(n)) want.add(n);
+        }
+        for (const n of [...nameCmds]) if (!want.has(n)) { try { command.remove(n); } catch (_) { /* */ } nameCmds.delete(n); }
+        for (const n of want) {
+            if (nameCmds.has(n)) continue;
+            try { command.add(n, () => applyBuild(n)); nameCmds.add(n); }
+            catch (_) { /* команда занята другим модом */ }
+        }
+    }
+    nameCmdsReady = true;
+    syncNameCommands();
+    mod.game.on('enter_game', syncNameCommands);
+    mod.game.on('leave_game', syncNameCommands);
 
     // ------------------------------------------------------------------ hot-reload
     this.saveState = () => ({

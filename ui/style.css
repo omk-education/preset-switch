@@ -256,7 +256,9 @@ input, select { font: inherit; }
 
 /* ---------- уведомление ---------- */
 .toast {
-    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20;
+    /* В боковом меню (там свободно), чтобы не закрывать кнопки; в узком окне — сверху над содержимым */
+    position: fixed; left: 8px; width: 156px; bottom: 34px; z-index: 20; max-height: calc(100% - 330px); overflow: hidden;
+    word-break: break-word;
     padding: 8px 32px 8px 11px; border-radius: 8px; font-size: 12.5px;
     background: var(--bg-3); border: 1px solid var(--line); border-left: 4px solid var(--ok);
     box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer;
@@ -286,8 +288,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .cbtn .big { width: var(--isz, 56px); height: var(--isz, 56px); }
 .cbtn span { font-size: 11px; color: var(--muted); max-width: calc(var(--isz, 56px) + 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cbtn.active .big {
-    background: radial-gradient(circle at 50% 35%, rgba(var(--act-rgb, var(--tile-rgb)), var(--tile-a)), rgba(var(--act-rgb, var(--tile-rgb)), var(--tile-a2)));
-    border-color: var(--act-bd, var(--gold)); box-shadow: 0 0 9px rgba(var(--act-bd-rgb, var(--gold-rgb)), .55);
+    background: radial-gradient(circle at 50% 35%, rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a, var(--tile-a))), rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a2, var(--tile-a2))));
+    border-color: var(--act-bd, var(--gold)); border-width: var(--act-bdw, var(--bdw, 1px)); box-shadow: 0 0 9px rgba(var(--act-bd-rgb, var(--gold-rgb)), .55);
 }
 .cbtn.active span { color: var(--act-bd, var(--gold)); }
 .cbtn.blocked .big { opacity: .5; cursor: not-allowed; }
@@ -388,3 +390,17 @@ button.chip:hover { box-shadow: inset 0 0 0 1px var(--accent); }
     #ed-copy span, #ed-export span { display: none; }
     .ed-actions { flex-wrap: nowrap; }
 }
+@media (max-width: 559px) {
+    .toast { left: 58px; right: 8px; width: auto; top: 40px; bottom: auto; max-height: none; }
+}
+
+/* ---------- включённый пресет: фон и рамка «всегда» или «никогда» (после правил no-bg / no-border) ---------- */
+.bar.act-bg-on .cbtn.active .big {
+    background: radial-gradient(circle at 50% 35%, rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a, var(--tile-a))), rgba(var(--act-rgb, var(--tile-rgb)), var(--act-a2, var(--tile-a2))));
+}
+.bar.act-bg-off .cbtn.active .big { background: transparent; }
+.bar.act-bd-on .cbtn.active .big { border-color: var(--act-bd, var(--gold)); border-width: var(--act-bdw, var(--bdw, 1px)); }
+.bar.act-bd-off .cbtn.active .big { border-color: transparent; }
+.seg { flex: none; }
+.seg button { white-space: nowrap; }
+.row.stack > .seg { margin-left: auto; }

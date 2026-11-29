@@ -82,7 +82,6 @@ DICT.en = {
     'Отладка включена: клиентские пакеты пишутся в чат и в лог toolbox.': 'Debug on: client packets are written to chat and the toolbox log.',
     'Отладка выключена.': 'Debug off.',
     'preset save <имя> — сохранить текущие экипировку, символы, таланты и улучшения': 'preset save <name>: save current equipment, glyphs, talents and advancements',
-    'preset <имя> — переключиться (также: {list})': 'preset <name>: switch (also: {list})',
     'Пресеты {char}: {list}': 'Presets of {char}: {list}',
     'Пресет «{name}» удалён.': 'Preset "{name}" deleted.',
     'Нет такого пресета.': 'No such preset.',
@@ -242,6 +241,17 @@ DICT.en = {
     'Панель закреплена — нажмите, чтобы открепить': 'The bar is locked: click to unlock',
     'Панель нельзя сдвинуть мышью. Также: замок на панели или /8 preset lock': 'The bar cannot be moved with the mouse. Also: the lock on the bar or /8 preset lock',
     'Все пресеты скрыты с панели': 'All presets are hidden from the bar',
+    // ---------------------------------------------------------------- 5.0.2: замечания после проверки
+    'символы: пропущены — пресет не подходит этому персонажу ({n} из {total} символов ему неизвестны). Настройте символы и нажмите «Перезаписать текущим»': 'glyphs: skipped, the preset does not fit this character ({n} of {total} glyphs are unknown to it). Set up glyphs and press "Overwrite with current"',
+    '{id} (нет у персонажа)': '{id} (not available to this character)',
+    'пресет сделан для другого класса ({cls}): символы и улучшения не перенесены': 'the preset was made for another class ({cls}): glyphs and advancements were not imported',
+    'preset <имя> или просто <имя> — переключиться (также: {list})': 'preset <name> or just <name>: switch (also: {list})',
+    'Фон': 'Background',
+    'Например, обычные кнопки без фона, а включённый пресет — на плитке': 'For example, normal buttons without a background and the active preset on a tile',
+    'как у обычной': 'same as normal',
+    'Вкл': 'On',
+    'Выкл': 'Off',
+
     // ---------------------------------------------------------------- 4.9: копирование, выгрузка и загрузка
     'Не удалось подобрать свободное имя.': 'Could not find a free name.',
     'Не удалось записать файл: {err}': 'Could not write the file: {err}',
@@ -257,7 +267,6 @@ DICT.en = {
     'Это не файл пресетов: не удалось прочитать JSON.': 'This is not a preset file: could not read JSON.',
     'Файл сделан более новой версией мода. Обновите мод.': 'The file was made by a newer version of the mod. Update the mod.',
     'экипировка, костюмы и помощник другого персонажа не перенесены — сохраните их через «Перезаписать текущим»': 'gear, costumes and servant of another character were not imported: save yours with "Overwrite with current"',
-    'пресет сделан для другого класса ({cls}): символы и улучшения могут не подойти': 'the preset was made for another class ({cls}): glyphs and advancements may not fit',
     'Пресет «{name}» загружен.': 'Preset "{name}" loaded.',
     'Пример: preset copy dd dd-boss': 'Example: preset copy dd dd-boss',
     'Создана копия «{name}». Поменяйте в ней что нужно.': 'Copy "{name}" created. Change what you need in it.',

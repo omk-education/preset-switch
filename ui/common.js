@@ -102,6 +102,15 @@ function applyBarLook(box, o) {
     set('--bd', o.borderColor || '');
     set('--act-bd', o.activeBorderColor || '');
     set('--act-bd-rgb', hexRgb(o.activeBorderColor) || '');
+    // Фон и рамка включённого пресета: как у обычной кнопки, всегда или никогда
+    for (const v of ['on', 'off']) {
+        box.classList.toggle(`act-bg-${v}`, o.activeButtonBg === v);
+        box.classList.toggle(`act-bd-${v}`, o.activeButtonBorder === v);
+    }
+    const aa = o.activeBgOpacity === undefined || o.activeBgOpacity < 0 ? null : o.activeBgOpacity / 100;
+    set('--act-a', aa === null ? '' : String(aa));
+    set('--act-a2', aa === null ? '' : String(Math.min(1, aa * 0.75)));
+    set('--act-bdw', o.activeBorderWidth > 0 ? `${o.activeBorderWidth}px` : '');
     set('--bdw', `${o.borderWidth || 1}px`);
     set('--rad', `${o.radius === undefined ? 10 : o.radius}px`);
     const pad = o.iconPadding === undefined ? -1 : o.iconPadding;

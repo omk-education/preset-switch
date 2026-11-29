@@ -103,7 +103,7 @@ The menu on the left holds **"Presets"** and the settings sections. In a narrow 
 **Load** ("From file…" on the "Presets" page, "Data" → "Load…" or `/8 preset import file_name`):
 - Existing presets are never changed or deleted. If a name is taken, the loaded preset gets a `-2`, `-3`… suffix.
 - A backup is spread over the characters as it was. Only missing learned packets are added; a hotkey already used by another preset is not imported.
-- A single preset goes to the current character. If the file was made on another character, gear, costumes and servant are not imported (they are tied to the owner's items): save yours with "Overwrite with current". If the preset was made for another class, the mod warns that glyphs and advancements may not fit.
+- A single preset goes to the current character. If the file was made on another character, gear, costumes and servant are not imported (they are tied to the owner's items): save yours with "Overwrite with current". If the preset was made for another class, glyphs and skill advancement are not imported either.
 - The file is validated: unknown and invalid fields are dropped, unsafe SVG icons are not loaded.
 
 The manager window saves and opens files through the usual file dialog ("Documents" by default). Chat commands write and read files in the mod's `backups` folder; `import` also accepts a full path.
@@ -121,7 +121,7 @@ The manager window saves and opens files through the usual file dialog ("Documen
 | Section | What you can set |
 |---|---|
 | Button bar | show on login, always on top, keep the game focused, hide when the game is inactive, lock, transparent bar, opacity and idle opacity |
-| Button look | size, icon padding, glow, icon shadow, corner radius, labels, row or column; icon color, background, border and its width; icon, background and border colors of the active preset. A live bar preview is on the page |
+| Button look | size, icon padding, glow, icon shadow, corner radius, labels, row or column; for a normal button: icon color, background (on/off, color, opacity), border (on/off, color, width); the same set separately for the active preset (for example, bare normal buttons and the active one on a tile). A live bar preview is on the page |
 | Interface | open on login, always on top, scale, theme (TERA, Graphite, Crimson, Emerald, Light), language |
 | Switching | block in combat, behavior with an open interaction window, delay between packets, servant summon on login, hotkeys |
 | Notifications | how long to show the result, copy it to chat, confirm delete and overwrite |
@@ -137,7 +137,7 @@ The manager window saves and opens files through the usual file dialog ("Documen
 
 | Command | Action |
 |---|---|
-| `/8 <name>` | activate a preset (short commands from `shortcuts`, `tank` and `dd` by default) |
+| `/8 <preset name>` | activate a preset: every preset is its own command (`/8 tank`, `/8 fishing`), case does not matter. If the name clashes with another mod's command, use `/8 preset <name>`. Short commands from `shortcuts` (`tank` and `dd` by default) work too |
 | `/8 preset <name>` | activate any preset (`пресет`, and the old `build` and `билд`, work instead of `preset`) |
 | `/8 preset save <name>` | save the current state as a preset (for a shared preset: this character's content) |
 | `/8 preset list` | list presets (shared ones are marked `*`) |
@@ -165,6 +165,8 @@ The manager window saves and opens files through the usual file dialog ("Documen
 **Learned packets.** The talent and skill advancement packets are not described in tera-data. The mod saves the packet the client sends when you switch the page or option yourself, and later sends the same one. Toolbox recalculates the integrity hash. Learned packets are shared by all characters.
 
 **Glyphs and glyph sets 1–5.** Only the client knows the set number. The server receives just the list of glyphs, so the new list is written into the currently selected set. Keep a spare set selected (for example, 5). If you prefer to switch glyphs yourself, turn the "Glyphs" part off.
+
+**Foreign glyphs and advancements.** If most of a preset's glyphs are unknown to the character (a preset from another character or class), the mod leaves glyphs alone and says so in the report: otherwise it would turn the character's own glyphs off. Skill advancement options the character does not have are skipped too.
 
 **Open interaction windows** (NPC, bank, trade, crafting). The server does not change the whole glyph set at once while one is open. What to do is set in "Switching" → "If an interaction window is open": one by one (default, slower), leave glyphs alone, or cancel the switch.
 
