@@ -196,7 +196,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     clientSends('C_LOAD_EP_PAGE', u32(1)); await tick(20);
     // User toggles polishing to tank option (re-click current)
     clientSends('C_RQ_SKILL_POLISHING_CHANGE_OPTION', u32(1104, 17112002)); await tick(20);
-    run('build', 'save', 'tank'); await tick(20);
+    run('preset', 'save', 'tank'); await tick(20);
 
     // === DD set up manually
     clientSends('C_RQ_SKILL_POLISHING_CHANGE_OPTION', u32(1104, 17112003)); await tick(20);
@@ -205,7 +205,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     clientSends('C_CREST_APPLY', Buffer.from([3, 0, 0, 0, 1])); await tick(20);
     clientSends('C_CREST_APPLY', Buffer.from([1, 0, 0, 0, 0])); await tick(20);
     wear({ 1: 2001, 3: 2003, 8: 2008 });
-    run('build', 'save', 'dd'); await tick(20);
+    run('preset', 'save', 'dd'); await tick(20);
     clientSends('C_RQ_SKILL_POLISHING_LIST', Buffer.alloc(0)); await tick(20);
 
     console.log('settings.learned =', JSON.stringify(settings.learned));
@@ -229,15 +229,15 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     run('preset', 'dd'); await tick(400);
     assert(server.ep === 1 && server.crests.get(3) && !server.crests.get(1) && server.polish.get(1102) === 17110201 && server.polish.get(1104) === 17112003, 'server = dd');
     sentToServer.length = 0;
-    run('build', 'dd'); await tick(200);
+    run('preset', 'dd'); await tick(200);
     assert(sentToServer.filter(b => name(b.readUInt16LE(2)) !== 'C_RQ_SKILL_POLISHING_LIST').length === 0, 'no packets when already in dd');
 
     // === combat block
     game.me.inCombat = true; sentToServer.length = 0; run('preset', 'tank'); await tick(100);
     assert(sentToServer.length === 0, 'blocked in combat'); game.me.inCombat = false;
 
-    run('build', 'status'); run('build', 'show', 'tank'); await tick(100);
-    run('build', 'debug'); clientSends('C_LOAD_EP_PAGE', u32(1)); await tick(30); run('build', 'debug');
+    run('preset', 'status'); run('preset', 'show', 'tank'); await tick(100);
+    run('preset', 'debug'); clientSends('C_LOAD_EP_PAGE', u32(1)); await tick(30); run('preset', 'debug');
 
     // === GUI: панель кнопок + окно управления (BrowserWindow + ipcMain)
     settings.gui.managerOnLogin = true;
@@ -338,7 +338,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(BAR().pos.join() === '200,150', 'locked bar does not move');
     fromBar('apply', 'tank'); await tick(300);
     assert(/^«tank»/.test(last().report.text), 'locked bar still applies builds');
-    run('build', 'lock'); await tick(20);
+    run('preset', 'lock'); await tick(20);
     assert(settings.gui.barLocked === false && /откреплена/.test(chat[chat.length - 1]), 'chat lock command toggles');
     H.emit('setting', 'gui.barLocked', true); await tick(20);
     assert(settings.gui.barLocked === true, 'lock via settings');
@@ -379,7 +379,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     H.emit('update', 'tank', { parts: { equip: false, crests: false } }); await tick(30);
     let tb = last().builds.find(b => b.name === 'tank');
     assert(tb.parts.equip === false && tb.parts.crests === false && tb.parts.talents === true && tb.match.equip === null, 'parts toggled');
-    run('build', 'dps'); await tick(500);
+    run('preset', 'dps'); await tick(500);
     sentToServer.length = 0;
     H.emit('apply', 'tank'); await tick(500);
     const sentNames = sentToServer.map(b => name(b.readUInt16LE(2)));
@@ -389,7 +389,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     H.emit('update', 'tank', { parts: { equip: 'yes', bogus: true } }); await tick(30);
     assert(settings.characters['Крушитель'].builds.tank.parts.equip === true && !('bogus' in settings.characters['Крушитель'].builds.tank.parts), 'parts sanitized');
     // предмет пропал из сумки (в банке)
-    run('build', 'dps'); await tick(600);
+    run('preset', 'dps'); await tick(600);
     OWNED.splice(OWNED.indexOf(1003), 1); syncInv();
     H.emit('apply', 'tank'); await tick(600);
     assert(server.equip[1] === 1001 && server.equip[3] === 2003 && /нет в сумке: Предмет 1003/.test(last().report.text) && last().report.level === 'warn', 'missing item reported: ' + last().report.text);
@@ -417,24 +417,24 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(last().builds.find(b => b.name === 'tank').costume === 1 && last().builds.find(b => b.name === 'tank').costumeList[0].slot === 17, 'costume in state');
 
 
-    run('build', 'part', 'dps', 'экип', 'off'); await tick(20);
+    run('preset', 'part', 'dps', 'экип', 'off'); await tick(20);
     assert(settings.characters['Крушитель'].builds.dps.parts.equip === false, 'chat part command');
-    run('build', 'part', 'dps', 'equip', 'on');
+    run('preset', 'part', 'dps', 'equip', 'on');
 
     // === language
-    run('build', 'lang', 'en'); await tick(20);
+    run('preset', 'lang', 'en'); await tick(20);
     assert(settings.language === 'en' && /Interface language: English/.test(chat[chat.length - 1]), 'lang command -> en');
-    run('build', 'nosuchbuild'); await tick(20);
+    run('preset', 'nosuchbuild'); await tick(20);
     assert(/Preset "nosuchbuild" not found/.test(chat[chat.length - 1]), 'english chat message: ' + chat[chat.length - 1]);
     H.emit('apply', 'tank'); await tick(600);
     assert(/^"tank": /.test(last().report.text) && !/[А-Яа-яЁё]/.test(last().report.text.replace(/Предмет \d+/g, '')), 'english report: ' + last().report.text);
     assert(last().options.language === 'en', 'language in state');
     H.emit('setting', 'language', 'de'); await tick(20);
     assert(settings.language === 'en', 'unknown language rejected');
-    run('build', 'lang', 'xx'); await tick(20);
+    run('preset', 'lang', 'xx'); await tick(20);
     assert(/Example: preset lang en/.test(chat[chat.length - 1]), 'lang usage');
     H.emit('setting', 'language', 'ru'); await tick(20);
-    run('build', 'nosuchbuild'); await tick(20);
+    run('preset', 'nosuchbuild'); await tick(20);
     assert(/Пресет «nosuchbuild» не найден/.test(chat[chat.length - 1]), 'back to russian');
 
     // === помощники
@@ -569,12 +569,12 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(BAR() && last().barOpen === true, 'toggle bar on');
     fromBar('close'); await tick(30);
     assert(!BAR(), 'bar closed from bar');
-    run('build', 'bar'); await tick(30);
+    run('preset', 'bar'); await tick(30);
     assert(BAR(), 'chat command opens bar');
     fromBar('openManager'); await tick(20);
     H.emit('close'); await tick(30);
     assert(!MGR(), 'manager closed');
-    run('build', 'gui'); await tick(30);
+    run('preset', 'gui'); await tick(30);
     assert(MGR(), 'gui command opens manager');
     // ---- конец боя обновляет панель, нажатие на панели не глотается молча
     game.me.inCombat = true; game.me.emit('enter_combat'); await tick(200);
@@ -584,7 +584,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     game.me.inCombat = true; MGR().close(); await tick(30); chat.length = 0;
     fromBar('apply', 'tank'); await tick(50);
     assert(chat.some(t => /В бою/.test(t)), 'bar click in combat explains in chat when manager closed');
-    game.me.inCombat = false; run('build', 'gui'); await tick(30);
+    game.me.inCombat = false; run('preset', 'gui'); await tick(30);
     // ---- Toolbox снимает таймеры при leave_game: панель должна продолжать обновляться
     H.emit('apply', 'tank'); await tick(5);        // переключение в процессе, push запланирован
     game.emit('leave_game'); await tick(30);
@@ -632,19 +632,19 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     H.emit('setting', 'gui.iconShadow', true); await tick(30);
     const LOG = require('path').join(MOD, 'bar-debug.log');
     try { require('fs').unlinkSync(LOG); } catch (_) {}
-    chat.length = 0; run('build', 'bardebug', 'on'); await tick(40);
+    chat.length = 0; run('preset', 'bardebug', 'on'); await tick(40);
     assert(settings.gui.barDebug === true && lastBar().options.barDebug === true && chat.some(t => /bar-debug\.log/.test(t)), 'bardebug on');
     fromBar('apply', 'tank'); await tick(200);
     fromBar('dbg', '12:00:00 pointerdown button "tank"'); await tick(20);
     let logText = require('fs').readFileSync(LOG, 'utf8');
     assert(/=== bar debug ON/.test(logText) && /<- bar: apply \["tank"\]/.test(logText) && /-> state #\d+/.test(logText) && /bar page: 12:00:00 pointerdown/.test(logText), 'debug log records clicks, states, page events');
-    chat.length = 0; run('build', 'bartest'); await tick(20);
+    chat.length = 0; run('preset', 'bartest'); await tick(20);
     assert(chat.some(t => /^bar: visible=/.test(t)) && BAR().webContents.sent.some(x => x[0] === 'diag'), 'bartest snapshot + page diag request');
     fromBar('diag', 'visibility=visible hit-test=button OK'); await tick(20);
     assert(chat.some(t => /bar page: page answered/.test(t)), 'bartest page answer in chat');
-    chat.length = 0; run('build', 'bartest'); await tick(3000 / 1 + 200);
+    chat.length = 0; run('preset', 'bartest'); await tick(3000 / 1 + 200);
     assert(chat.some(t => /NO ANSWER/.test(t)), 'bartest reports frozen page');
-    const bOld = BAR(); run('build', 'barreset'); await tick(400);
+    const bOld = BAR(); run('preset', 'barreset'); await tick(400);
     assert(bOld.destroyed && BAR() && BAR() !== bOld, 'barreset recreates bar');
     H.emit('setting', 'gui.barDebug', false); await tick(30);
     assert(settings.gui.barDebug === false && /=== bar debug OFF/.test(require('fs').readFileSync(LOG, 'utf8')), 'debug off from settings');
@@ -662,6 +662,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     // Пресет включается только через /8 preset <имя> (регистр не важен); отдельных команд по именам нет
     run('preset', 'copy', 'tank', 'Танк'); await tick(30);
     assert(!commands.has('танк') && !commands.has('tank') && !commands.has('dd') && commands.get('pet')() === 'other-mod', 'no chat commands per preset name');
+    assert(commands.has('preset') && !commands.has('build') && !commands.has('билд') && !commands.has('пресет'), 'only the preset chat command');
     chat.length = 0; run('preset', 'танк'); await tick(300);
     assert(settings.characters['Крушитель'].active === 'Танк', 'preset name is case-insensitive (Cyrillic)');
     run('preset', 'TANK'); await tick(300);
@@ -697,9 +698,9 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(MGR0.webContents.sent.some(x => x[0] === 'openEditor' && x[1] === 'tank-2'), 'copy opens editor of the copy');
     KB()['tank-2'].equip.zzz = 1;
     assert(!('zzz' in KB().tank.equip), 'copy independent of source'); delete KB()['tank-2'].equip.zzz;
-    chat.length = 0; run('build', 'copy', 'dps', 'dps-boss'); await tick(20);
+    chat.length = 0; run('preset', 'copy', 'dps', 'dps-boss'); await tick(20);
     assert(KB()['dps-boss'] && /dps-boss/.test(chat.join(' ')), 'chat copy with name');
-    run('build', 'copy', 'dps', 'dps-boss'); await tick(20);
+    run('preset', 'copy', 'dps', 'dps-boss'); await tick(20);
     assert(/уже есть/.test(chat[chat.length - 1]), 'chat copy refuses taken name');
     // ---- выгрузка и загрузка
     const fsx = require('fs'), os = require('os'), px = require('path');
@@ -753,11 +754,11 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(r.ok && settings.learned.polish['424242'] && !settings.learned.polish['424243'] && JSON.stringify(settings.learned.epPages[firstEp]) === origEp, 'learned packets: only missing and valid added');
     delete settings.learned.polish['424242'];
     // команды чата: backup / export / import в папке backups мода
-    chat.length = 0; run('build', 'backup'); run('build', 'export', 'tank'); await tick(20);
+    chat.length = 0; run('preset', 'backup'); run('preset', 'export', 'tank'); await tick(20);
     const BK = path.join(MOD, 'backups');
     const files = fsx.readdirSync(BK);
     assert(files.some(f => f.startsWith('presets-backup_')) && files.some(f => f.startsWith('preset_tank_')), 'chat backup/export write files');
-    run('build', 'import', files.find(f => f.startsWith('preset_tank_'))); await tick(20);
+    run('preset', 'import', files.find(f => f.startsWith('preset_tank_'))); await tick(20);
     assert(KB()['tank-2'] && /загружен/.test(chat[chat.length - 1]), 'chat import from backups dir');
     delete KB()['tank-2'];
     fsx.rmSync(BK, { recursive: true }); fsx.rmSync(TMP, { recursive: true });
@@ -773,11 +774,11 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(last().builds.map(b => b.name).join() === 'tank' && last().builds[0].unsaved && !last().builds[0].active, 'other char sees only shared, unsaved');
     sentToServer.length = 0; H.emit('apply', 'tank'); await tick(100);
     assert(sentToServer.length === 0 && /не сохранён/.test(last().report.text), 'unsaved shared apply refused');
-    run('build', 'save', 'tank'); await tick(40);
+    run('preset', 'save', 'tank'); await tick(40);
     assert(sh.perChar['Второй'] && !(settings.characters['Второй'].builds.tank) && !last().builds[0].unsaved, 'save on 2nd char fills perChar');
     H.emit('update', 'tank', { icon: 'fist' }); await tick(20);
     assert(sh.icon === 'fist', 'common props shared');
-    run('build', 'save', 'dps'); await tick(40);
+    run('preset', 'save', 'dps'); await tick(40);
     game.me.name = 'Крушитель'; H.emit('ready'); await tick(30);
     assert(last().builds.find(b => b.name === 'tank').icon === 'fist' && last().builds.map(b => b.name).join() === 'dps,tank', 'first char sees shared icon, own dps');
     H.emit('scope', 'dps', 'shared'); await tick(30);
@@ -795,7 +796,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(migrate(null, 1).gui.barDebug === false && typeof migrate(null, 1).shared.builds === 'object', 'fresh defaults');
     // ---- смена канала как новое соединение: новый экземпляр мода забирает окна у старого
     game.emit('enter_game'); await tick(80);
-    run('build', 'bar'); await tick(30);
+    run('preset', 'bar'); await tick(30);
     const oldBar = BAR();
     const game2 = Object.assign(new EventEmitter(), { isIngame: true });
     game2.me = Object.assign(new EventEmitter(), { name: 'Крушитель', inCombat: false, alive: true, gameId: game.me.gameId, is: game.me.is });

@@ -1402,7 +1402,7 @@ module.exports = function PresetSwitch(mod) {
         }
     };
 
-    command.add(['preset', 'пресет', 'build', 'билд'], handler);
+    command.add('preset', handler);
     // Пресет включается только командой /8 preset <имя>: отдельных команд по именам пресетов нет,
     // чтобы не путаться с командами других модов.
 

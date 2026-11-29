@@ -137,7 +137,7 @@ The manager window saves and opens files through the usual file dialog ("Documen
 
 | Command | Action |
 |---|---|
-| `/8 preset <name>` | activate a preset, the name is case-insensitive (`пресет`, and the old `build` and `билд`, work instead of `preset`) |
+| `/8 preset <name>` | activate a preset, the name is case-insensitive |
 | `/8 preset save <name>` | save the current state as a preset (for a shared preset: this character's content) |
 | `/8 preset list` | list presets (shared ones are marked `*`) |
 | `/8 preset show <name>` | preset contents and what matches the current state |
