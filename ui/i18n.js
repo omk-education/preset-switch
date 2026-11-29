@@ -92,7 +92,6 @@ DICT.en = {
     'Выученные пакеты забыты. Переключите всё вручную один раз, чтобы мод выучил их заново.': 'Learned packets cleared. Switch everything manually once so the mod learns them again.',
     'Мод включён.': 'Mod enabled.',
     'Мод выключен.': 'Mod disabled.',
-    'Команда {cmd} уже занята другим модом — используйте "preset {cmd}".': 'Command {cmd} is taken by another mod: use "preset {cmd}".',
     'Язык интерфейса: {lang}.': 'Interface language: {lang}.',
     'Пример: preset lang en (языки: {list})': 'Example: preset lang en (languages: {list})',
 
@@ -242,10 +241,10 @@ DICT.en = {
     'Панель нельзя сдвинуть мышью. Также: замок на панели или /8 preset lock': 'The bar cannot be moved with the mouse. Also: the lock on the bar or /8 preset lock',
     'Все пресеты скрыты с панели': 'All presets are hidden from the bar',
     // ---------------------------------------------------------------- 5.0.2: замечания после проверки
+    'preset <имя> — включить пресет': 'preset <name>: activate a preset',
     'символы: пропущены — пресет не подходит этому персонажу ({n} из {total} символов ему неизвестны). Настройте символы и нажмите «Перезаписать текущим»': 'glyphs: skipped, the preset does not fit this character ({n} of {total} glyphs are unknown to it). Set up glyphs and press "Overwrite with current"',
     '{id} (нет у персонажа)': '{id} (not available to this character)',
     'пресет сделан для другого класса ({cls}): символы и улучшения не перенесены': 'the preset was made for another class ({cls}): glyphs and advancements were not imported',
-    'preset <имя> или просто <имя> — переключиться (также: {list})': 'preset <name> or just <name>: switch (also: {list})',
     'Фон': 'Background',
     'Например, обычные кнопки без фона, а включённый пресет — на плитке': 'For example, normal buttons without a background and the active preset on a tile',
     'как у обычной': 'same as normal',

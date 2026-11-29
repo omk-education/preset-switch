@@ -43,8 +43,6 @@ module.exports = function PresetSwitch(mod) {
         polishKnown: false
     };
     let busy = false, busySince = 0;
-    const nameCmds = new Set();   // команды чата по именам пресетов (/8 танк), см. syncNameCommands
-    let nameCmdsReady = false;
     let debug = false;
     let sniffHook = null;
     let pendingEp = null;     // пакет C_LOAD_EP_PAGE от клиента, ждём ответа сервера
@@ -1238,7 +1236,7 @@ module.exports = function PresetSwitch(mod) {
     };
 
     const gui = new (require('./lib/gui'))(core);
-    function changed() { gui.changed(); syncNameCommands(); }
+    function changed() { gui.changed(); }
     function openGui() { gui.openManager(); }
 
     // ------------------------------------------------------------------ имена (из датацентра, если доступно)
@@ -1306,7 +1304,7 @@ module.exports = function PresetSwitch(mod) {
 
     function help() {
         msg(T('preset save <имя> — сохранить текущие экипировку, символы, таланты и улучшения'));
-        msg(T('preset <имя> или просто <имя> — переключиться (также: {list})', { list: S().shortcuts.join(', ') }));
+        msg(T('preset <имя> — включить пресет'));
         msg(T('preset list | show <имя> | copy <имя> [новое] | del <имя> | part <имя> equip|costume|servant|cards|talents|crests|polish on|off | backup | export <имя> | import <файл> | gui | bar | lock | lang ru|en | status | debug | bardebug | bartest | barreset | forget | on | off'));
     }
 
@@ -1405,33 +1403,8 @@ module.exports = function PresetSwitch(mod) {
     };
 
     command.add(['preset', 'пресет', 'build', 'билд'], handler);
-    const RESERVED = new Set(['preset', 'пресет', 'build', 'билд']);
-    const shortcutSet = new Set();
-    for (const shortcut of S().shortcuts || []) {
-        try { command.add(shortcut, () => applyBuild(shortcut)); shortcutSet.add(String(shortcut).toLowerCase()); }
-        catch (e) { mod.warn(T('Команда {cmd} уже занята другим модом — используйте "preset {cmd}".', { cmd: shortcut })); }
-    }
-
-    // Каждый пресет — своя команда чата: /8 танк, /8 рыбак. Команды других модов не перехватываются:
-    // если имя уже занято, пресет включается только через /8 preset <имя>.
-    function syncNameCommands() {
-        if (!nameCmdsReady) return;
-        const want = new Set();
-        for (const e of entries()) {
-            const n = e.name.toLowerCase();
-            if (!RESERVED.has(n) && !shortcutSet.has(n)) want.add(n);
-        }
-        for (const n of [...nameCmds]) if (!want.has(n)) { try { command.remove(n); } catch (_) { /* */ } nameCmds.delete(n); }
-        for (const n of want) {
-            if (nameCmds.has(n)) continue;
-            try { command.add(n, () => applyBuild(n)); nameCmds.add(n); }
-            catch (_) { /* команда занята другим модом */ }
-        }
-    }
-    nameCmdsReady = true;
-    syncNameCommands();
-    mod.game.on('enter_game', syncNameCommands);
-    mod.game.on('leave_game', syncNameCommands);
+    // Пресет включается только командой /8 preset <имя>: отдельных команд по именам пресетов нет,
+    // чтобы не путаться с командами других модов.
 
     // ------------------------------------------------------------------ hot-reload
     this.saveState = () => ({

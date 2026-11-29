@@ -53,7 +53,7 @@ On every start Toolbox compares the mod files with `manifest.json` in this repos
    **Click the talent page and skill advancement options now**, even if they are already selected: the mod learns the packets the client sends (see "How it works").
 3. In the manager window type a name (for example, `tank`) and press **"+ Save current"**. Or in chat: `/8 preset save tank`.
 4. Set up and save the second preset the same way (for example, `dd`).
-5. Click the preset button on the bar or in the manager window, or type `/8 dd`.
+5. Click the preset button on the bar or in the manager window, or type `/8 preset dd`.
 
 If a preset card says "Needs learning: …", switch that thing manually in game once.
 
@@ -137,8 +137,7 @@ The manager window saves and opens files through the usual file dialog ("Documen
 
 | Command | Action |
 |---|---|
-| `/8 <preset name>` | activate a preset: every preset is its own command (`/8 tank`, `/8 fishing`), case does not matter. If the name clashes with another mod's command, use `/8 preset <name>`. Short commands from `shortcuts` (`tank` and `dd` by default) work too |
-| `/8 preset <name>` | activate any preset (`пресет`, and the old `build` and `билд`, work instead of `preset`) |
+| `/8 preset <name>` | activate a preset, the name is case-insensitive (`пресет`, and the old `build` and `билд`, work instead of `preset`) |
 | `/8 preset save <name>` | save the current state as a preset (for a shared preset: this character's content) |
 | `/8 preset list` | list presets (shared ones are marked `*`) |
 | `/8 preset show <name>` | preset contents and what matches the current state |
@@ -197,7 +196,7 @@ Like other TERA Toolbox mods, this mod sends game packets to the server on behal
 - Translations live in `ui/i18n.js`: the key is the Russian string, a new language is added to `LANGUAGES` and `DICT`. `node tools/i18n-check.js` checks that every string is translated.
 - Tests: `tests/harness.js` runs the mod with the real dispatch and tera-data from TERA Toolbox, a fake server and fake windows. It needs a Toolbox checkout next to the repository (`git clone --depth 1 https://github.com/tera-private-toolbox/tera-toolbox ../tera-toolbox`) or a path in `TOOLBOX_DIR`; run `node tests/harness.js`. GitHub Actions runs the tests on every push and does not update `manifest.json` if they fail.
 - Before a release: the [in-game checklist](docs/release-checklist.md) (Russian). Change history: [CHANGELOG.md](CHANGELOG.md).
-- `config.json`: the only thing worth editing by hand is `shortcuts` (short chat commands). Character presets are stored in `characters`, shared presets in `shared` (per-character content in `perChar`).
+- `config.json`: everything is set in the window, no need to edit the file by hand. Character presets are stored in `characters`, shared presets in `shared` (per-character content in `perChar`).
 
 ## License
 

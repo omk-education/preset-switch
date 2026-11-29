@@ -216,7 +216,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
 
     // === Switch to tank (option 17110203 was never clicked -> must be synthesized from template)
     sentToServer.length = 0;
-    run('tank'); await tick(400);
+    run('preset', 'tank'); await tick(400);
     assert(server.ep === 0, 'server talent page = tank');
     assert(server.crests.get(1) && server.crests.get(2) && !server.crests.get(3) && !server.crests.get(4), 'server glyphs = tank');
     assert(server.polish.get(1102) === 17110203 && server.polish.get(1104) === 17112002, 'server polishing = tank (incl. synthesized packet)');
@@ -226,14 +226,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     console.log('  sent:', sentToServer.map(b => `${name(b.readUInt16LE(2))}:${b.toString('hex')}`).join('\n        '));
 
     // === Switch to dd and again to dd (no-op)
-    run('dd'); await tick(400);
+    run('preset', 'dd'); await tick(400);
     assert(server.ep === 1 && server.crests.get(3) && !server.crests.get(1) && server.polish.get(1102) === 17110201 && server.polish.get(1104) === 17112003, 'server = dd');
     sentToServer.length = 0;
     run('build', 'dd'); await tick(200);
     assert(sentToServer.filter(b => name(b.readUInt16LE(2)) !== 'C_RQ_SKILL_POLISHING_LIST').length === 0, 'no packets when already in dd');
 
     // === combat block
-    game.me.inCombat = true; sentToServer.length = 0; run('tank'); await tick(100);
+    game.me.inCombat = true; sentToServer.length = 0; run('preset', 'tank'); await tick(100);
     assert(sentToServer.length === 0, 'blocked in combat'); game.me.inCombat = false;
 
     run('build', 'status'); run('build', 'show', 'tank'); await tick(100);
@@ -271,7 +271,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     assert(last().builds.find(b => b.name === 'dd').icon === 'fist', 'invalid icon ignored');
 
     // hotkey applies build (window closed -> chat)
-    run('tank'); await tick(400);
+    run('preset', 'tank'); await tick(400);
     chat.length = 0;
     global.__shortcuts.get('Ctrl+Alt+2')(); await tick(400);
     assert(server.ep === 1 && server.polish.get(1102) === 17110201, 'hotkey switched to dd');
@@ -659,16 +659,14 @@ const assert = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode =
     H.emit('setting', 'gui.glow', true); await tick(30);
     // ---- команды чата по именам пресетов, регистр, защита при применении чужого пресета
     const KB0 = () => settings.characters['Крушитель'].builds;
-    run('preset', 'copy', 'tank', 'Танк'); run('preset', 'copy', 'tank', 'pet'); await tick(30);
-    assert(commands.has('танк') && commands.get('pet')() === 'other-mod', 'preset name becomes a chat command, other mods untouched');
-    chat.length = 0; sentToServer.length = 0; commands.get('танк')(); await tick(300);
-    assert(settings.characters['Крушитель'].active === 'Танк', 'chat command by preset name applies it');
+    // Пресет включается только через /8 preset <имя> (регистр не важен); отдельных команд по именам нет
+    run('preset', 'copy', 'tank', 'Танк'); await tick(30);
+    assert(!commands.has('танк') && !commands.has('tank') && !commands.has('dd') && commands.get('pet')() === 'other-mod', 'no chat commands per preset name');
+    chat.length = 0; run('preset', 'танк'); await tick(300);
+    assert(settings.characters['Крушитель'].active === 'Танк', 'preset name is case-insensitive (Cyrillic)');
     run('preset', 'TANK'); await tick(300);
     assert(settings.characters['Крушитель'].active === 'tank', 'preset name is case-insensitive');
-    H.emit('rename', 'Танк', 'Tank2'); await tick(30);
-    assert(!commands.has('танк') && commands.has('tank2'), 'rename updates chat command');
-    H.emit('delete', 'Tank2'); H.emit('delete', 'pet'); await tick(30);
-    assert(!commands.has('tank2'), 'delete removes chat command');
+    H.emit('delete', 'Танк'); await tick(30);
     // Символы чужого класса: не выключаем свои
     const savedCrests = KB0().tank.crests;
     KB0().dps.crests = [990001, 990002, 990003];
